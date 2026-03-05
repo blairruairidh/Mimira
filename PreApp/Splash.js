@@ -2,7 +2,7 @@ import gs from '../GlobalStyles';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
-export default function Splash({ navigation }){
+export default function Splash( props ){
     return (
         <View style={[gs.bg,styles.container]}>
             <View style={styles.logoContainer}>
@@ -16,11 +16,11 @@ export default function Splash({ navigation }){
                 </View>
 
                 <View style={styles.buttonContainer}>
-                    <Pressable onPress={() => navigation.navigate("Login")} style={[gs.accent,styles.button]}>
+                    <Pressable onPress={() => props.navigate("Login")} style={[gs.accent,styles.button]}>
                         <Text style={[gs.header,styles.buttonText]}>Login</Text>
                     </Pressable>
 
-                    <Pressable onPress={() => navigation.navigate("Signup")} style={[gs.card,styles.button]}>
+                    <Pressable onPress={() => props.navigate("Signup")} style={[gs.card,styles.button]}>
                         <Text style={[gs.header,styles.buttonText]}>Signup</Text>
                     </Pressable>
                 </View>
@@ -36,6 +36,7 @@ const styles = StyleSheet.create({
     logo: {
         fontFamily: "Eunomia-Bold",
         fontSize:hp('10%'),
+        letterSpacing: wp('2%'),
     },
     logoContainer: {
         justifyContent:"center",

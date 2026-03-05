@@ -27,5 +27,5 @@ module.exports = StyleSheet.create({
     },
     bold: {
         fontFamily: 'Satoshi',
-    }
+    },
 })

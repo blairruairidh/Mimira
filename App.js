@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import gs from './GlobalStyles';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PreApp from './PreApp/PreApp';
 import MainApp from './MainApp/MainApp';
@@ -32,7 +31,7 @@ export default function App() {
     */
       setLoggedIn(true);
     } else{
-      console.log("Here");
+      
     }
   }
 
@@ -55,7 +54,7 @@ export default function App() {
         {loggedIn ? (
           <MainApp />
         ) : (
-          <PreApp />
+          <PreApp login={setLoggedIn}/>
         )}
     </SafeAreaView>
   );
