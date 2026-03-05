@@ -17,6 +17,6 @@ export default function PreApp(props){
     } else if (display === "Login"){
         return (<LoginScreen navigate={setDisplay} login={props.login}/>);
     } else if (display === "Signup"){
-        return (<SignupScreen />)
+        return (<SignupScreen login={props.login} />)
     }
 }
