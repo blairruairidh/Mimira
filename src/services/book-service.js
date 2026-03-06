@@ -1,0 +1,62 @@
+import {query} from '../db.js';
+
+// Services
+
+/** Get all books from the database
+ * @returns All books in the datbase
+*/
+export const getAllBooks = async () => {
+    return await query("SELECT * FROM CS317Book");
+}
+
+/** Get all books with a specific isbn
+ * @param {string} isbn The books ISBN
+ * @returns All books with the given isbn
+*/
+export const getBookByIsbn = async (isbn) => {
+    return await query("SELECT * FROM CS317Book WHERE isbn = ?", [isbn]);
+}
+
+/** Query the Books API for book info by ISBN
+ * @param isbn The books ISBN
+*/
+export const queryBookAPIByIsbn = async (isbn) => {
+    try {
+        const book_resp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&key=${process.env.GOOGLE_API}`);
+        return await book_resp.json();
+    }
+
+    catch(err) {
+        return null;
+    }
+}
+
+/** Add a book to the database
+ * @param isbn The books ISBN to add
+*/
+export const addBookToDB = async (isbn) => {
+    const book = await queryBookAPIByIsbn(isbn);
+
+    // Failed
+    if(!book) {
+        return null;
+    }
+
+    const book_info = book.items[0].volumeInfo;
+
+    await query(
+        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [isbn, book_info.title, book_info.authors.join(", "), book_info.description, book_info.imageLinks.thumbnail, book_info.categories.join(", "), book_info.publishedDate, book_info.pageCount]
+    );
+
+    return {
+        "isbn": isbn,
+        "title": book_info.title,
+        "author": book_info.authors.join(", "),
+        "description": book_info.description,
+        "cover_link": book_info.imageLinks.thumbnail,
+        "category": book_info.categories.join(", "),
+        "date_published": book_info.publishedDate,
+        "page_count": book_info.pageCount
+    };
+}
