@@ -1,10 +1,7 @@
 import { useState } from "react";
-import { Button, FlatList, View, Text, StyleSheet } from "react-native";
+import { Button, View, Text, StyleSheet } from "react-native";
 
-
-
-export default function Bookstores(){
-    
+export default function Bookstores() {
     const [bookstores, setBookstores] = useState([]);
     
     const OVERPASS_API_URL = 'https://overpass-api.de/api/interpreter';
