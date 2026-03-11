@@ -1,9 +1,61 @@
-import { Text, View } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
+import gs from '../GlobalStyles';
+import * as Icon from "../assets/Icon";
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useState } from "react";
+
 
 export default function MainApp() {
+    const [screen, setScreen] = useState("Home");
+    
     return(
-        <View>
-            <Text>Hello, World!</Text>
+        <View style={styles.container}>
+            <View style={styles.content}>
+
+            </View>
+
+            <View style={[styles.footer, gs.card]}>
+                
+                <Pressable style={styles.icon} onPress={() => setScreen("Map")} disabled={screen === "Map"} >
+                    <Icon.MapPin width={wp("20%")} height={wp("20%")} fill={screen === "Map" ? "#E6E1D9" : "#00000000"} />
+                </Pressable>
+
+                <Pressable style={styles.icon} onPress={() => setScreen("Library")} disabled={screen === "Library"} >
+                    <Icon.Books width={wp("20%")} height={wp("20%")} fill={screen === "Library" ? "#E6E1D9" : "#00000000"} />
+                </Pressable>
+
+                <Pressable style={styles.icon} onPress={() => setScreen("Home")} disabled={screen === "Home"} >
+                    <Icon.Home width={wp("20%")} height={wp("20%")} fill={screen === "Home" ? "#E6E1D9" : "#00000000"} />
+                </Pressable>
+
+                <Pressable style={styles.icon} onPress={() => setScreen("User")} disabled={screen === "User"} >
+                    <Icon.User width={wp("20%")} height={wp("20%")} fill={screen === "User" ? "#E6E1D9" : "#00000000"} />
+                </Pressable>
+
+                <Pressable style={styles.icon} onPress={() => setScreen("Settings")} disabled={screen === "Settings"} >
+                    <Icon.Settings width={wp("20%")} height={wp("20%")} fill={screen === "Settings" ? "#E6E1D9" : "#00000000"} />
+                </Pressable>
+
+            </View>
+
         </View>
     )
 }
+
+const styles = StyleSheet.create({
+    footer:{
+        flexDirection:"row",
+        justifyContent:"space-between",
+        alignItems:"center",
+        width:wp("100%"),
+        height:hp("10%"),
+        borderRadius:hp("2%"),
+    },
+    container:{
+        flex:1,
+        justifyContent:"flex-end",
+    },
+    content:{
+        flexGrow:1,
+    },
+});
