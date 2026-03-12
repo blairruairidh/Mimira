@@ -1,4 +1,4 @@
-import {query} from '../db.js';
+import { query } from '../db.js';
 
 // Services
 
@@ -20,7 +20,7 @@ export const getBookByIsbn = async (isbn) => {
 /** Query the Books API for book info by ISBN
  * @param isbn The books ISBN
 */
-export const queryBookAPIByIsbn = async (isbn) => {
+const queryBookAPIByIsbn = async (isbn) => {
     try {
         const book_resp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&key=${process.env.GOOGLE_API}`);
         return await book_resp.json();
@@ -45,11 +45,11 @@ export const addBookToDB = async (isbn) => {
     const book_info = book.items[0].volumeInfo;
 
     await query(
-        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [isbn, book_info.title, book_info.authors.join(", "), book_info.description, book_info.imageLinks.thumbnail, book_info.categories.join(", "), book_info.publishedDate, book_info.pageCount]
+        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?)"
+            [isbn, book_info.title, book_info.authors.join(", "), book_info.description, book_info.imageLinks.thumbnail, book_info.categories.join(", "), book_info.publishedDate, book_info.pageCount]
     );
 
-    return {
+    const info = {
         "isbn": isbn,
         "title": book_info.title,
         "author": book_info.authors.join(", "),
@@ -58,5 +58,7 @@ export const addBookToDB = async (isbn) => {
         "category": book_info.categories.join(", "),
         "date_published": book_info.publishedDate,
         "page_count": book_info.pageCount
-    };
+    }
+
+    return info;
 }

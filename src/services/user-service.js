@@ -8,7 +8,7 @@ import { v4 as uuidv4 } from 'uuid';
  * @param {string} email The users email
  * @returns {boolean} Whether the user is already signed up
 */
-export const isUserAlreadySignedUp = async (email) => {    
+export const isUserAlreadySignedUp = async (email) => {
     const user_signed_up = await query("SELECT * FROM CS317User WHERE email = ?", [email]);
 
     return user_signed_up.length > 0;
@@ -38,7 +38,7 @@ export const encryptPassword = async (password) => {
     const hash_hex = Buffer.from(new Uint8Array(hash_buffer)).toString('hex');
 
     return {
-        hash: hash_hex, 
+        hash: hash_hex,
         salt: salt
     };
 }
@@ -75,7 +75,7 @@ export const validateAuthToken = async (user, token) => {
     return valid_token.length > 0;
 }
 
-/** Validate a users manual login credentials 
+/** Validate a users manual login credentials
  * @param {string} email The users email
  * @param {string} password The users password
  * @returns {boolean} Whether the credentials are valid
@@ -98,12 +98,13 @@ export const validateManualLoginCredentials = async (email, password) => {
 
 /** Log a user in using their email
  * @param {string} email The users email
- * @returns {string} A new auth token for the user to use 
+ * @returns {string} A new auth token for the user to use
 */
 export const manualUserLogin = async (email) => {
     const token = generateLoginToken();
 
     await query("UPDATE CS317User SET ltoken = ? WHERE email = ?", [token, email]);
+    const user = await query("SELECT username FROM CS317User WHERE email = ?", [email]);
 
-    return token;
+    return [user[0], token];
 }

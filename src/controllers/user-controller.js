@@ -20,8 +20,8 @@ export const signupUser = async (req, res) => {
         const does_user_exist = await service.isUserAlreadySignedUp(req.body.email);
 
         if(does_user_exist) {
-            res.status(403).send({
-                status: 403,
+            res.status(409).send({
+                status: 409,
                 msg: "User already exists under that email"
             });
 
@@ -31,8 +31,8 @@ export const signupUser = async (req, res) => {
         const does_username_exist = await service.doesUsernameExist(req.body.username);
 
         if(does_username_exist) {
-            res.status(403).send({
-                status: 403,
+            res.status(406).send({
+                status: 406,
                 msg: "Username is already taken"
             });
 
@@ -55,8 +55,8 @@ export const signupUser = async (req, res) => {
     catch(err) {
         res.status(500).send({
             status: 500,
-			msg: "An internal error occurred whilst querying the database for user signup",
-			error: `${err.name} => ${err.message}`
+            msg: "An internal error occurred whilst querying the database for user signup",
+            error: `${err.name} => ${err.message}`
         });
     }
 }
@@ -95,15 +95,16 @@ export const loginUser = async (req, res) => {
         // Return to user with 200 OK code & their new 'auth' token
         res.send({
             status: 200,
-            token: payload
+            user: payload[0].username,
+            token: payload[1]
         });
     }
 
     catch(err) {
         res.status(500).send({
             status: 500,
-			msg: "An internal error occurred whilst querying the database for user manual login",
-			error: `${err.name} => ${err.message}`
+            msg: "An internal error occurred whilst querying the database for user manual login",
+            error: `${err.name} => ${err.message}`
         });
     }
 }
@@ -119,7 +120,7 @@ export const loginUserWithAuthToken = async (req, res) => {
         if(!req?.body?.username || !req?.body?.token) {
             res.status(400).send({
                 status: 400,
-                msg: "Malformed request received" 
+                msg: "Malformed request received"
             });
         }
 
@@ -141,8 +142,8 @@ export const loginUserWithAuthToken = async (req, res) => {
     catch(err) {
         res.status(500).send({
             status: 500,
-			msg: "An internal error occurred whilst querying the database for user token login",
-			error: `${err.name} => ${err.message}`
+            msg: "An internal error occurred whilst querying the database for user token login",
+            error: `${err.name} => ${err.message}`
         });
     }
 }
