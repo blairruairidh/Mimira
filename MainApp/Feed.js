@@ -1,0 +1,142 @@
+import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
+import { useEffect, useState } from 'react';
+import Review from "./Review";
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import OtherUser from "./OtherUser";
+import Search from "./Search";
+import gs from "../GlobalStyles";
+
+
+export default function Feed(){
+
+    const [posts, setPosts] = useState([]);
+    const [version, setVersion] = useState("Feed");
+    const [user, setUser] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchType, setSearchType] = useState("Users");
+    const [loading, setLoading] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+
+    const getPosts = async () => {
+        if(loading || !hasMore) return;
+        setLoading(true);
+        const seenPosts = posts.map(p => p.id);
+        console.log(seenPosts);
+        await fetch('https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/feed',{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'User': 'Silas',
+                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+            },
+            body: JSON.stringify({
+                'seen':seenPosts,
+            })
+        })
+        .then(async resp => {
+                        if(resp.ok) {
+                            const data = await resp.json();
+                            if(data.reviews.length > 0){
+                                setPosts(prevPosts => [...prevPosts, ...data.reviews]);
+                            
+                                if(data.reviews.length < 20){
+                                    setHasMore(false);
+                                }
+                            } else{
+                                console.log("NO POSTS");
+                                setHasMore(false);
+                            }
+                        } else{
+                            console.log(resp.status);
+                            console.log(resp);
+                        }
+        }).finally( () =>{
+            setLoading(false);
+        })
+    }
+
+    useEffect(() => {
+        getPosts();
+    });
+
+    const handleSearch = () => {
+        if(searchQuery && searchType){
+            setVersion("Search");
+        }
+    }
+
+    const renderVersion = () => {
+        switch(version){
+            case "Feed":
+                return (
+                <View>
+                    <View style={styles.searchBar}>
+                        
+                        <TextInput style={[styles.search,gs.card,gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} />
+
+                        <View style={styles.toggles}>
+
+                            <Pressable onPress={() => setSearchType("Users")} style={[styles.toggleButton, searchType === "Users" ? styles.activeToggle : gs.card]} >
+                                <Text style={gs.header} >Users</Text>
+                            </Pressable>
+
+                            <Pressable onPress={() => setSearchType("Books")} style={[styles.toggleButton, searchType === "Books" ? styles.activeToggle : gs.card]}>
+                                <Text style={gs.header} >Books</Text>
+                            </Pressable>
+
+                        </View>
+
+                    </View>
+
+                    <FlatList
+                            data={posts}
+                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} />}
+                            keyExtractor={(item) => item.id.toString()}
+                            onEndReached={getPosts}
+                            onEndReachedThreshold={0.5}
+                            contentContainerStyle={styles.feed}
+                            ListFooterComponent={loading && <Text style={[gs.text,gs.header]}>Loading more posts...</Text>}
+                    />
+                </View>
+            );
+            case "User":
+                return <OtherUser user={user} />;
+            case "Search":
+                return <Search type={searchType} query={searchQuery} />
+        }
+    }
+
+    return (
+        <View style={styles.feedContainer}>
+            {renderVersion()}
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    feed:{
+        gap:hp("2%"),
+        padding:wp("4%"),
+    },
+    searchBar:{
+        padding:wp("4%"),
+        flexDirection:"row",
+        justifyContent:"space-between",
+        alignItems:"center",
+    },
+    toggles:{
+        flexDirection:"row",
+        gap:wp("1%"),
+    },
+    search:{
+        width:wp("60%"),
+        borderRadius:hp("1%"),
+    },
+    toggleButton:{
+        padding:wp("2%"),
+        borderRadius:hp("1%"),
+    },
+    activeToggle:{
+        backgroundColor:"#7A5C9E",
+    }
+})

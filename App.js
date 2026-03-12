@@ -8,7 +8,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 
 export default function App() {
-    const [loggedIn, setLoggedIn] = useState(false);
+    const [loggedIn, setLoggedIn] = useState(true);
     const [loaded, error] = useFonts({
         'Eunomia-Bold': require('./assets/fonts/Eunomia-Bold.otf'),
         'Satoshi': require('./assets/fonts/Satoshi-Variable.ttf'),
@@ -65,9 +65,9 @@ export default function App() {
     return (
         <SafeAreaView style={styles.safe}>
             {loggedIn ? (
-                <MainApp />
+                <MainApp login={setLoggedIn} />
                 ) : (
-                <PreApp login={setLoggedIn}/>
+                <PreApp login={setLoggedIn} />
             )}
         </SafeAreaView>
     );

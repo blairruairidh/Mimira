@@ -3,15 +3,23 @@ import gs from '../GlobalStyles';
 import * as Icon from "../assets/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useState } from "react";
+import Feed from './Feed';
 
 
 export default function MainApp() {
     const [screen, setScreen] = useState("Home");
     
+    const renderScreen = () => {
+        switch(screen){
+            case "Home":
+                return <Feed />
+        }
+    }
+
     return(
         <View style={styles.container}>
             <View style={styles.content}>
-
+                { renderScreen() }
             </View>
 
             <View style={[styles.footer, gs.card]}>
