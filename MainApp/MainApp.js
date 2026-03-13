@@ -4,6 +4,7 @@ import * as Icon from "../assets/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useState } from "react";
 import Feed from './Feed';
+import Library from "./Library";
 
 
 export default function MainApp() {
@@ -13,6 +14,9 @@ export default function MainApp() {
         switch(screen){
             case "Home":
                 return <Feed />
+
+            case "Library":
+                return <Library />
         }
     }
 
