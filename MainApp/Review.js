@@ -2,7 +2,7 @@ import { View, StyleSheet, Text } from "react-native";
 import gs from "../GlobalStyles";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
-export default function Review({ review, setUser, setVersion }){
+export default function Review({ review, setUser, setVersion, setBook }){
     const reviewDate = new Date(review.created_at);
     const currDate = new Date();
 
@@ -39,7 +39,10 @@ export default function Review({ review, setUser, setVersion }){
 
             </View>
 
-            <Text style={[gs.text, gs.subtitle, styles.text]} >{review.title}</Text>
+            <Text style={[gs.text, gs.subtitle, styles.text]} onPress={() => {
+                setVersion("Book");
+                setBook(review.isbn);
+            }}>{review.title}</Text>
 
             <Text style={[gs.text, gs.subtitle, styles.text]} >{ parseContent(review.content)} </Text>
 
