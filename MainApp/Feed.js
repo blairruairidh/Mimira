@@ -4,6 +4,7 @@ import Review from "./Review";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import OtherUser from "./OtherUser";
 import Search from "./Search";
+import ViewBook from "./ViewBook";
 import gs from "../GlobalStyles";
 
 
@@ -13,9 +14,10 @@ export default function Feed(){
     const [version, setVersion] = useState("Feed");
     const [user, setUser] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
-    const [searchType, setSearchType] = useState("Users");
+    const [searchType, setSearchType] = useState("user");
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
+    const [book, setBook] = useState("");
 
     const getPosts = async () => {
         if(loading || !hasMore) return;
@@ -76,11 +78,11 @@ export default function Feed(){
 
                         <View style={styles.toggles}>
 
-                            <Pressable onPress={() => setSearchType("Users")} style={[styles.toggleButton, searchType === "Users" ? styles.activeToggle : gs.card]} >
+                            <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >
                                 <Text style={gs.header} >Users</Text>
                             </Pressable>
 
-                            <Pressable onPress={() => setSearchType("Books")} style={[styles.toggleButton, searchType === "Books" ? styles.activeToggle : gs.card]}>
+                            <Pressable onPress={() => setSearchType("book")} style={[styles.toggleButton, searchType === "book" ? styles.activeToggle : gs.card]}>
                                 <Text style={gs.header} >Books</Text>
                             </Pressable>
 
@@ -90,7 +92,7 @@ export default function Feed(){
 
                     <FlatList
                             data={posts}
-                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} />}
+                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setBook} />}
                             keyExtractor={(item) => item.id.toString()}
                             onEndReached={getPosts}
                             onEndReachedThreshold={0.5}
@@ -102,7 +104,9 @@ export default function Feed(){
             case "User":
                 return <OtherUser user={user} />;
             case "Search":
-                return <Search type={searchType} query={searchQuery} />
+                    return <Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} />;
+            case "Book":
+                return <ViewBook book={book} />
         }
     }
 
