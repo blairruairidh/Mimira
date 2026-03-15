@@ -1,15 +1,13 @@
-import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
-import { useEffect, useState } from 'react';
-import Review from "./Review";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import OtherUser from "./OtherUser";
-import Search from "./Search";
+import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
+import { useEffect, useState, useRef } from 'react';
+import OtherUser from "./testing/OtherUser";
 import ViewBook from "./ViewBook";
 import gs from "../GlobalStyles";
+import Review from "./Review";
+import Search from "./Search";
 
-
-export default function Feed(){
-
+export default function Feed() {
     const [posts, setPosts] = useState([]);
     const [version, setVersion] = useState("Feed");
     const [user, setUser] = useState("");
@@ -18,13 +16,17 @@ export default function Feed(){
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const [book, setBook] = useState("");
+    const has_fetched = useRef(false); // Fixes useEffect firing twice, should only be an issue in development
 
     const getPosts = async () => {
-        if(loading || !hasMore) return;
+        if(loading || !hasMore || has_fetched.current) return;
+
         setLoading(true);
+        has_fetched.current = true;
+
         const seenPosts = posts.map(p => p.id);
-        console.log(seenPosts);
-        await fetch('https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/feed',{
+
+        fetch('https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/feed',{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -36,30 +38,37 @@ export default function Feed(){
             })
         })
         .then(async resp => {
-                        if(resp.ok) {
-                            const data = await resp.json();
-                            if(data.reviews.length > 0){
-                                setPosts(prevPosts => [...prevPosts, ...data.reviews]);
-                            
-                                if(data.reviews.length < 20){
-                                    setHasMore(false);
-                                }
-                            } else{
-                                console.log("NO POSTS");
-                                setHasMore(false);
-                            }
-                        } else{
-                            console.log(resp.status);
-                            console.log(resp);
-                        }
-        }).finally( () =>{
+            if(resp.ok) {
+                const data = await resp.json();
+
+                if(data.reviews.length > 0) {
+                    setPosts(prevPosts => {
+                        const new_posts = [...prevPosts, ...data.reviews]; 
+                        return new_posts;
+                    });
+                
+                    if(data.reviews.length < 20) {
+                        setHasMore(false);
+                    }
+                } 
+                
+                else{
+                    setHasMore(false);
+                }
+            } 
+            
+            else {
+                console.log(resp.status);
+                console.log(resp);
+            }
+        }).finally(() =>{
             setLoading(false);
         })
     }
 
     useEffect(() => {
         getPosts();
-    });
+    }, []);
 
     const handleSearch = () => {
         if(searchQuery && searchType){
@@ -70,14 +79,12 @@ export default function Feed(){
     const renderVersion = () => {
         switch(version){
             case "Feed":
-                return (
+                return(
                 <View>
                     <View style={styles.searchBar}>
-                        
                         <TextInput style={[styles.search,gs.card,gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} />
 
                         <View style={styles.toggles}>
-
                             <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >
                                 <Text style={gs.header} >Users</Text>
                             </Pressable>
@@ -85,9 +92,7 @@ export default function Feed(){
                             <Pressable onPress={() => setSearchType("book")} style={[styles.toggleButton, searchType === "book" ? styles.activeToggle : gs.card]}>
                                 <Text style={gs.header} >Books</Text>
                             </Pressable>
-
                         </View>
-
                     </View>
 
                     <FlatList
@@ -101,16 +106,19 @@ export default function Feed(){
                     />
                 </View>
             );
+
             case "User":
                 return <OtherUser user={user} />;
+
             case "Search":
                     return <Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} />;
+            
             case "Book":
                 return <ViewBook book={book} />
         }
     }
 
-    return (
+    return(
         <View style={styles.feedContainer}>
             {renderVersion()}
         </View>
@@ -118,29 +126,29 @@ export default function Feed(){
 }
 
 const styles = StyleSheet.create({
-    feed:{
-        gap:hp("2%"),
-        padding:wp("4%"),
+    feed: {
+        gap: hp("2%"),
+        padding: wp("4%"),
     },
-    searchBar:{
-        padding:wp("4%"),
-        flexDirection:"row",
-        justifyContent:"space-between",
-        alignItems:"center",
+    searchBar: {
+        padding: wp("4%"),
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
     },
-    toggles:{
-        flexDirection:"row",
-        gap:wp("1%"),
+    toggles: {
+        flexDirection: "row",
+        gap: wp("1%"),
     },
-    search:{
-        width:wp("60%"),
-        borderRadius:hp("1%"),
+    search: {
+        width: wp("60%"),
+        borderRadius: hp("1%"),
     },
-    toggleButton:{
-        padding:wp("2%"),
-        borderRadius:hp("1%"),
+    toggleButton: {
+        padding: wp("2%"),
+        borderRadius: hp("1%"),
     },
-    activeToggle:{
-        backgroundColor:"#7A5C9E",
+    activeToggle: {
+        backgroundColor: "#7A5C9E",
     }
-})
+});

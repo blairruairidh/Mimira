@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Alert, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import PreApp from './PreApp/PreApp';
-import MainApp from './MainApp/MainApp';
-import { useFonts } from 'expo-font';
+import { Alert, StyleSheet } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState } from 'react';
+import MainApp from './MainApp/MainApp';
+import PreApp from './PreApp/PreApp';
+import { useFonts } from 'expo-font';
 
 export default function App() {
     const [loggedIn, setLoggedIn] = useState(true);

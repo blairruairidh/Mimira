@@ -5,6 +5,7 @@ import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-nat
 import { useState } from "react";
 import Feed from './Feed';
 import Library from "./Library";
+import Map from './Map';
 
 
 export default function MainApp() {
@@ -12,6 +13,9 @@ export default function MainApp() {
     
     const renderScreen = () => {
         switch(screen){
+            case "Map":
+                return <Map />
+
             case "Home":
                 return <Feed />
 
