@@ -6,6 +6,7 @@ import gs from '../GlobalStyles';
 export default function Library() {
     const [books, setBooks] = useState([]);
     const [currentFilter, setCurrentFilter] = useState("all");
+    const [sortType, setSort] = useState("none");
     // Helpers
 
     const refreshFromAsyncStorage = async () => {
@@ -35,7 +36,7 @@ export default function Library() {
             {
                 "isbn": "978-0-89608-385-1",
                 "title": "Yearning: race, gender, and cultural politics",
-                "author": "Bell Hooks",
+                "author": "bell hooks",
                 "description": "bell hook's fourth book crosses disciplinary boundaries in major debates on postmodern theory, cultural criticism, and the politics of race and gender. She values postmodernism's insights while warning that the fashionable infatuation with 'discourse' about 'difference' is dangerously detachable from the struggle we must all wage against racism, sexism, and cultural imperialism.",
                 "cover_link": "https://www.google.com",
                 "status": "owned",
@@ -94,6 +95,15 @@ export default function Library() {
             }
         }));
     }
+    const sortFunction = (books) => {
+        switch (sortType) {
+            case "none":
+                return books;
+            case "title asc":
+                const newArray = books.map(a => ({...a}));
+                return newArray.sort(function(a,b){return a.title.localeCompare(b.title);})
+        }
+    }
 
     useEffect(() => {
         refreshFromAsyncStorage();
@@ -111,23 +121,28 @@ export default function Library() {
                 <Button title="Filter For Read" onPress={() => {   
                     setCurrentFilter("read"); // UPDATE FOR DYNAMIC
                 }}></Button>
+                <Button title="Sort Off" onPress={() => {   
+                    setSort("none"); // UPDATE FOR DYNAMIC
+                }}></Button>
+                <Button title="Sort Asc By Title" onPress={() => {   
+                    setSort("title asc"); // UPDATE FOR DYNAMIC
+                    }}></Button>
             </View>
-            {books.map((b, i) => {
-                if (b.status === currentFilter || currentFilter === "all") {
-                    return(
-                        <View key={i}>
-                            <Text style={[gs.text, gs.subtitle]}>{b.title}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
-                            <Text> </Text>
-                            {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.status}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.date_published}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.page_count}</Text> */}
-                        </View>
-                    )
-                }
+            {sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter).map((b, i) => {
+                return(
+                    <View key={i}>
+                        <Text style={[gs.text, gs.subtitle]}>{b.title}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
+                        <Text> </Text>
+                        {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{b.status}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{b.date_published}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{b.page_count}</Text> */}
+                    </View>
+                )
+                
             })}
             
             {/* <Button title="Title" onPress={() => {   //  Add this button to book page
