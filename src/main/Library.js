@@ -1,9 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {Button, Text, View} from "react-native";
+import {Button, Text, View, Pressable} from "react-native";
 import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
 
-export default function Library() {
+export default function Library({navigation}) {
     const [books, setBooks] = useState([]);
     const [currentFilter, setCurrentFilter] = useState("all");
     const [sortType, setSort] = useState("none");
@@ -131,9 +131,12 @@ export default function Library() {
             {sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter).map((b, i) => {
                 return(
                     <View key={i}>
-                        <Text style={[gs.text, gs.subtitle]}>{b.title}</Text>
-                        <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
-                        <Text> </Text>
+                        <Pressable onPress={() => { navigation.navigate("BookPage")}}>
+                            <Text style={[gs.text, gs.subtitle]}>{b.title}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
+                            <Text></Text>
+                        </Pressable>
+                        
                         {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
                         <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
                         <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
@@ -151,3 +154,7 @@ export default function Library() {
         </View>
     )
 }
+
+// https://reactnative.dev/docs/images
+// <Image source={{uri: 'https://reactjs.org/logo-og.png'}}
+// style={{width: 400, height: 400}} />
