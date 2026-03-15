@@ -1,18 +1,19 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Alert, StyleSheet } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
+import { Alert, StyleSheet } from 'react-native';
 import { useEffect, useState } from 'react';
-import MainApp from './MainApp/MainApp';
-import PreApp from './PreApp/PreApp';
 import { useFonts } from 'expo-font';
+
+import MainApp from './main/MainApp';
+import Auth from './auth/Auth';
 
 export default function App() {
     const [loggedIn, setLoggedIn] = useState(true);
     const [loaded, error] = useFonts({
-        'Eunomia-Bold': require('./assets/fonts/Eunomia-Bold.otf'),
-        'Satoshi': require('./assets/fonts/Satoshi-Variable.ttf'),
-        'Satoshi-Regular': require('./assets/fonts/Satoshi-Regular.otf'),
+        'Eunomia-Bold': require('../assets/fonts/Eunomia-Bold.otf'),
+        'Satoshi': require('../assets/fonts/Satoshi-Variable.ttf'),
+        'Satoshi-Regular': require('../assets/fonts/Satoshi-Regular.otf'),
     });
 
     const checkLoggedIn = async () => {
@@ -32,7 +33,8 @@ export default function App() {
                     "username": username,
                     "token": token
                 })
-            }).then(resp => {
+            })
+            .then(resp => {
                 if(resp.ok) {
                     setLoggedIn(true);
                 }
@@ -42,17 +44,18 @@ export default function App() {
                     Alert.alert("No token and/or username found, log in manually");
                     setLoggedIn(false);
                 }
-            }).catch(() => {
+            })
+            .catch(() => {
                 Alert.alert("Error", "An error occurred whilst trying to log you in, please log in manually");
             });
         }
     }
 
     useEffect(() => {
-        if(loaded || error){
+        if(loaded || error) {
             SplashScreen.hideAsync();
         }
-    },[loaded,error]);
+    }, [loaded, error]);
 
     useEffect(() => {
         checkLoggedIn();
@@ -62,12 +65,12 @@ export default function App() {
         return null;
     }
 
-    return (
+    return(
         <SafeAreaView style={styles.safe}>
             {loggedIn ? (
                 <MainApp login={setLoggedIn} />
                 ) : (
-                <PreApp login={setLoggedIn} />
+                <Auth login={setLoggedIn} />
             )}
         </SafeAreaView>
     );

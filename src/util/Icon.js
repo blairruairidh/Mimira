@@ -1,4 +1,3 @@
-import * as React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
 export const Close = (props) => (
@@ -7,7 +6,7 @@ export const Close = (props) => (
     </Svg>
 );
 
-export const MapPin = ({width=32, height=32,fill="#00000000", ...props}) => (
+export const MapPin = ({width=32, height=32, fill="#00000000", ...props}) => (
     <Svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} fill="#E6E1D9" viewBox="0 0 256 256" {...props}>
         <Path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z" fill={fill} stroke="#E6E1D9" strokeWidth={7.5} />
     </Svg>
@@ -19,7 +18,7 @@ export const Books = ({width=32, height=32, fill="#00000000", ...props}) => (
     </Svg>
 );
 
-export const Home = ({width=32, height=32,fill="#00000000", ...props}) => (
+export const Home = ({width=32, height=32, fill="#00000000", ...props}) => (
     <Svg xmlns="http://www.w3.org/2000/svg" width={width} height={height} viewBox="0 0 256 256" {...props}>
         <Path d="M224,120v96a8,8,0,0,1-8,8H160a8,8,0,0,1-8-8V164a4,4,0,0,0-4-4H108a4,4,0,0,0-4,4v52a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V120a16,16,0,0,1,4.69-11.31l80-80a16,16,0,0,1,22.62,0l80,80A16,16,0,0,1,224,120Z" fill={fill} stroke="#E6E1D9" strokeWidth={7.5} />
     </Svg>

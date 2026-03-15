@@ -1,9 +1,11 @@
-import { Text, View, StyleSheet, ActivityIndicator, TextBase } from 'react-native';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { Text, View, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import MapView, { Marker, Circle } from 'react-native-maps';
 import Slider from '@react-native-community/slider';
 import { useEffect, useState } from 'react';
 import * as Location from 'expo-location';
-import gs from '../GlobalStyles';
+
+import gs from '../util/GlobalStyles';
 
 export default function Map() {
 	const [bookstores, setBookstores] = useState(null);
@@ -37,6 +39,7 @@ export default function Map() {
 
 			let loc = await Location.getCurrentPositionAsync({});
 
+			// Don't ask me why this works and not just putting it directly into setLocation, I don't know
 			let loc_coords = {
 				latitude: loc.coords.latitude,
 				longitude: loc.coords.longitude,
@@ -54,7 +57,9 @@ export default function Map() {
 		// Use overpass turbo for this stuff as it's terrible
 		const fetchBookstores = async (latitude, longitude, radius) => {
 			setIsLoading(true);
-			setDisableRadiusChange(true);
+
+			const timeout_controller = new AbortController();
+			const timeout = setTimeout(() => timeout_controller.abort(), 10000); // 10s
 
 			const query = `
 				[out:json][timeout:10];
@@ -64,26 +69,42 @@ export default function Map() {
 				out body;
 			`;
 
-			const response = await fetch(OVERPASS_API_URL, {
+			fetch(OVERPASS_API_URL, {
 				method: 'POST',
 				// Why does only this work, i'm crine
-				body: new URLSearchParams({ data: query }).toString()
-			});
+				body: new URLSearchParams({ data: query }).toString(),
+				signal: timeout_controller.signal
+			})
+			.then(resp => {
+				clearTimeout(timeout);
 
-			if(!response.ok) {
-				Alert.alert("Error", "An error occurred whilst getting nearby bookstores");
+				if(!resp.ok) {
+					throw new Error(`Network response was not ok\n${JSON.stringify(resp)}`);
+				}
+
+				return resp.json();
+			})
+			.then(data => {
+				setBookstores(data.elements || []);
+			})
+			.catch(err => {
+				console.log(`${err} => ${JSON.stringify(resp)}`);
+
+				if(err.name === "AbortError") {
+					Alert.alert("Timeout", "Getting bookstores took too long, please try again in a bit");
+				}
+
+				else {
+					Alert.alert("Error", "An error occurred whilst getting nearby bookstores")
+				}
+			})
+			.finally(() => {
+				clearTimeout(timeout); // Just in case
 				setIsLoading(false);
 				setDisableRadiusChange(false);
-				return [];
-			}
+			});
+		}
 
-			const data = await response.json();
-			setBookstores(data.elements);
-
-			setDisableRadiusChange(false);
-			setIsLoading(false);
-		};
-		
 		if(location) {
 			//                       lat       long                radius (m)
 			fetchBookstores(location.latitude, location.longitude, radius);
@@ -91,13 +112,11 @@ export default function Map() {
 			// Also have other info, talk about what to show, although no images
 			// Also can make polygons or circle underneath where map called to do overlay radius
 			// Might want to turn lat long into address as well
-			setDisableRadiusChange(false);
 		}
 	}, [radius, location]);
 
 	return (
 		<View style={styles.container}>
-
 			{roughLocation && (
 				<>
                     <View style={styles.map_slider}>
@@ -111,7 +130,7 @@ export default function Map() {
                             minimumValue={MIN_RADIUS} 
                             step={STEP_RADIUS} 
                             value={radius} 
-                            onSlidingComplete={(val) => {if(radius !== val) { setRadius(val); setDisableRadiusChange(true); }}} 
+                            onSlidingComplete={(val) => { if(val !== radius) setDisableRadiusChange(true); setRadius(val); }}
                             disabled={disableRadiusChange} 
                         />
                     </View>
@@ -137,7 +156,6 @@ export default function Map() {
 					<ActivityIndicator hidesWhenStopped={true} size="large" color='#000' />
 				</View>
 			)}
-
 		</View>
 	);
 }
@@ -147,10 +165,10 @@ const styles = StyleSheet.create({
 		flex: 1,
 	},
 	map: {
-		flex: 1,
+		flex: 1
 	},
 	map_slider: {
-		paddingVertical: 10
+		paddingVertical: hp('1.1%')
 	},
 	loading: {
 		position: 'absolute',

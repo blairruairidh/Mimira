@@ -1,10 +1,11 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
 import { useEffect, useState, useRef } from 'react';
+
 import OtherUser from "./testing/OtherUser";
-import ViewBook from "./ViewBook";
-import gs from "../GlobalStyles";
-import Review from "./Review";
+import gs from "../util/GlobalStyles";
+import ViewBook from "./component/ViewBook";
+import Review from "./component/Review";
 import Search from "./Search";
 
 export default function Feed() {
@@ -61,9 +62,10 @@ export default function Feed() {
                 console.log(resp.status);
                 console.log(resp);
             }
-        }).finally(() =>{
-            setLoading(false);
         })
+        .finally(() => {
+            setLoading(false);
+        });
     }
 
     useEffect(() => {
@@ -71,18 +73,18 @@ export default function Feed() {
     }, []);
 
     const handleSearch = () => {
-        if(searchQuery && searchType){
+        if(searchQuery && searchType) {
             setVersion("Search");
         }
     }
 
     const renderVersion = () => {
-        switch(version){
+        switch(version) {
             case "Feed":
                 return(
                 <View>
                     <View style={styles.searchBar}>
-                        <TextInput style={[styles.search,gs.card,gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} />
+                        <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} />
 
                         <View style={styles.toggles}>
                             <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >
@@ -108,13 +110,13 @@ export default function Feed() {
             );
 
             case "User":
-                return <OtherUser user={user} />;
+                return (<OtherUser user={user} />);
 
             case "Search":
-                    return <Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} />;
+                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} />);
             
             case "Book":
-                return <ViewBook book={book} />
+                return (<ViewBook book={book} />);
         }
     }
 

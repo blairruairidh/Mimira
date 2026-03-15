@@ -1,6 +1,6 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {Button, Text, View} from "react-native";
 import { useState, useEffect } from "react";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Library() {
     const [books, setBooks] = useState([]);
@@ -45,7 +45,7 @@ export default function Library() {
     }
 
     const getBookByStatus = (status) => {
-        const statuses = ["owned", "read",  "reading"];
+        // const statuses = ["owned", "read",  "reading"];
 
         if(status === "all") {
             return books;
