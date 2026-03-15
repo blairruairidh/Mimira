@@ -1,26 +1,26 @@
-import { View, StyleSheet, Pressable } from "react-native";
-import gs from '../GlobalStyles';
-import * as Icon from "../assets/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { View, StyleSheet, Pressable } from "react-native";
 import { useState } from "react";
-import Feed from './Feed';
-import Library from "./Library";
-import Map from './Map';
 
+import gs from '../util/GlobalStyles';
+import * as Icon from "../util/Icon";
+import Library from "./Library";
+import Feed from './Feed';
+import Map from './Map';
 
 export default function MainApp() {
     const [screen, setScreen] = useState("Home");
     
     const renderScreen = () => {
-        switch(screen){
+        switch(screen) {
             case "Map":
-                return <Map />
+                return (<Map />);
 
             case "Home":
-                return <Feed />
+                return (<Feed />);
 
             case "Library":
-                return <Library />
+                return (<Library />);
         }
     }
 
@@ -31,7 +31,6 @@ export default function MainApp() {
             </View>
 
             <View style={[styles.footer, gs.card]}>
-                
                 <Pressable style={styles.icon} onPress={() => setScreen("Map")} disabled={screen === "Map"} >
                     <Icon.MapPin width={wp("20%")} height={wp("20%")} fill={screen === "Map" ? "#E6E1D9" : "#00000000"} />
                 </Pressable>
@@ -51,27 +50,25 @@ export default function MainApp() {
                 <Pressable style={styles.icon} onPress={() => setScreen("Settings")} disabled={screen === "Settings"} >
                     <Icon.Settings width={wp("20%")} height={wp("20%")} fill={screen === "Settings" ? "#E6E1D9" : "#00000000"} />
                 </Pressable>
-
             </View>
-
         </View>
     )
 }
 
 const styles = StyleSheet.create({
-    footer:{
-        flexDirection:"row",
-        justifyContent:"space-between",
-        alignItems:"center",
-        width:wp("100%"),
-        height:hp("10%"),
-        borderRadius:hp("2%"),
+    footer: {
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        width: wp("100%"),
+        height: hp("10%"),
+        borderRadius: hp("2%"),
     },
-    container:{
-        flex:1,
-        justifyContent:"flex-end",
+    container: {
+        flex: 1,
+        justifyContent: "flex-end",
     },
-    content:{
-        flexGrow:1,
+    content: {
+        flexGrow: 1,
     },
 });
