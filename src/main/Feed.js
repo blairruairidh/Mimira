@@ -84,7 +84,7 @@ export default function Feed() {
                 return(
                 <View>
                     <View style={styles.searchBar}>
-                        <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} />
+                        <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} autoCapitalize='none' />
 
                         <View style={styles.toggles}>
                             <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >
