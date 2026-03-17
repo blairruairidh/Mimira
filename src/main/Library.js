@@ -3,11 +3,20 @@ import {Button, Text, View, Pressable} from "react-native";
 import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
 
-export default function Library({navigation}) {
+import BookPage from "../main/BookPage";
+
+export default function Library() {
     const [books, setBooks] = useState([]);
     const [currentFilter, setCurrentFilter] = useState("all");
     const [sortType, setSort] = useState("none");
+    const [bookForPage, setBookForPage] = useState(null)
     // Helpers
+
+    const renderBookPage = () => {
+            if (bookForPage !== null) {
+                return <BookPage book_parameter={bookForPage} />
+            } 
+        }
 
     const refreshFromAsyncStorage = async () => {
         const x = [
@@ -109,50 +118,61 @@ export default function Library({navigation}) {
         refreshFromAsyncStorage();
     }, []);
 
-    return(
-        <View>
+    //console.log(bookForPage?.title);
+    if (bookForPage !== null) {
+        return(
             <View>
-                <Button title="Filter For All" onPress={() => {   
-                    setCurrentFilter("all"); // UPDATE FOR DYNAMIC
-                }}></Button>
-                <Button title="Filter For Owned" onPress={() => {   
-                    setCurrentFilter("owned"); // UPDATE FOR DYNAMIC
-                }}></Button>
-                <Button title="Filter For Read" onPress={() => {   
-                    setCurrentFilter("read"); // UPDATE FOR DYNAMIC
-                }}></Button>
-                <Button title="Sort Off" onPress={() => {   
-                    setSort("none"); // UPDATE FOR DYNAMIC
-                }}></Button>
-                <Button title="Sort Asc By Title" onPress={() => {   
-                    setSort("title asc"); // UPDATE FOR DYNAMIC
-                    }}></Button>
+                { renderBookPage() }
             </View>
-            {sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter).map((b, i) => {
-                return(
-                    <View key={i}>
-                        <Pressable onPress={() => { navigation.navigate("BookPage")}}>
-                            <Text style={[gs.text, gs.subtitle]}>{b.title}</Text>
-                            <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
-                            <Text></Text>
-                        </Pressable>
-                        
-                        {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
-                        <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
-                        <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
-                        <Text style={[gs.text, gs.subtitle]}>{b.status}</Text>
-                        <Text style={[gs.text, gs.subtitle]}>{b.date_published}</Text>
-                        <Text style={[gs.text, gs.subtitle]}>{b.page_count}</Text> */}
-                    </View>
-                )
+        )
+    } else {
+
+        return(
+            <View>
+
+                <View>
+                    <Button title="Filter For All" onPress={() => {   
+                        setCurrentFilter("all"); // UPDATE FOR DYNAMIC
+                    }}></Button>
+                    <Button title="Filter For Owned" onPress={() => {   
+                        setCurrentFilter("owned"); // UPDATE FOR DYNAMIC
+                    }}></Button>
+                    <Button title="Filter For Read" onPress={() => {   
+                        setCurrentFilter("read"); // UPDATE FOR DYNAMIC
+                    }}></Button>
+                    <Button title="Sort Off" onPress={() => {   
+                        setSort("none"); // UPDATE FOR DYNAMIC
+                    }}></Button>
+                    <Button title="Sort Asc By Title" onPress={() => {   
+                        setSort("title asc"); // UPDATE FOR DYNAMIC
+                        }}></Button>
+                </View>
+                {sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter).map((b, i) => {
+                    return(
+                        <View key={i}>
+                            <Pressable onPress={ () => {setBookForPage(b)} }>
+                                <Text style={[gs.text, gs.subtitle]}>{b.title}</Text>
+                                <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
+                                <Text></Text>
+                            </Pressable>
+                            
+                            {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.status}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.date_published}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.page_count}</Text> */}
+                        </View>
+                    )
+                    
+                })}
                 
-            })}
-            
-            {/* <Button title="Title" onPress={() => {   //  Add this button to book page
-                updateStatus(books[0], "reading"); // UPDATE FOR DYNAMIC
-            }}></Button> */}
-        </View>
-    )
+                {/* <Button title="Title" onPress={() => {   //  Add this button to book page
+                    updateStatus(books[0], "reading"); // UPDATE FOR DYNAMIC
+                }}></Button> */}
+            </View>
+        )
+    }
 }
 
 // https://reactnative.dev/docs/images
