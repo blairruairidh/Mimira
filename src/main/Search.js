@@ -83,7 +83,11 @@ export default function Search({ type, query, navigation, setUser, setBook, setT
     return(
         <View>
             <View style={styles.backContainer}>
-                <Pressable onPress={() => navigation("Feed")}>
+                <Pressable onPress={() => {
+                    setQuery("");
+                    setType("user");
+                    navigation("Feed");
+                    }}>
                     <Text style={[gs.header, styles.back]}>
                         <Icon.Close />
                     </Text>
@@ -91,7 +95,7 @@ export default function Search({ type, query, navigation, setUser, setBook, setT
             </View>
 
             <View style={styles.searchBar}> 
-                <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={query} onChangeText={setQuery} onSubmitEditing={search} />
+                <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={query} onChangeText={setQuery} onSubmitEditing={search} autoCapitalize='none' />
 
                 <View style={styles.toggles}>
                     <Pressable onPress={() => setType("user")} style={[styles.toggleButton, type === "user" ? styles.activeToggle : gs.card]} >
