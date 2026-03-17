@@ -10,6 +10,7 @@ import Map from './Map';
 
 export default function MainApp() {
     const [screen, setScreen] = useState("Home");
+    const [showNav, setShowNav] = useState(true);
     
     const renderScreen = () => {
         switch(screen) {
@@ -17,7 +18,7 @@ export default function MainApp() {
                 return (<Map />);
 
             case "Home":
-                return (<Feed />);
+                return (<Feed setShowNav={setShowNav} />);
 
             case "Library":
                 return (<Library />);
@@ -30,27 +31,29 @@ export default function MainApp() {
                 { renderScreen() }
             </View>
 
-            <View style={[styles.footer, gs.card]}>
-                <Pressable style={styles.icon} onPress={() => setScreen("Map")} disabled={screen === "Map"} >
-                    <Icon.MapPin width={wp("20%")} height={wp("20%")} fill={screen === "Map" ? "#E6E1D9" : "#00000000"} />
-                </Pressable>
+            { showNav && (
+                <View style={[styles.footer, gs.card]}>
+                    <Pressable style={styles.icon} onPress={() => setScreen("Map")} disabled={screen === "Map"} >
+                        <Icon.MapPin width={wp("20%")} height={wp("20%")} fill={screen === "Map" ? "#E6E1D9" : "#00000000"} />
+                    </Pressable>
 
-                <Pressable style={styles.icon} onPress={() => setScreen("Library")} disabled={screen === "Library"} >
-                    <Icon.Books width={wp("20%")} height={wp("20%")} fill={screen === "Library" ? "#E6E1D9" : "#00000000"} />
-                </Pressable>
+                    <Pressable style={styles.icon} onPress={() => setScreen("Library")} disabled={screen === "Library"} >
+                        <Icon.Books width={wp("20%")} height={wp("20%")} fill={screen === "Library" ? "#E6E1D9" : "#00000000"} />
+                    </Pressable>
 
-                <Pressable style={styles.icon} onPress={() => setScreen("Home")} disabled={screen === "Home"} >
-                    <Icon.Home width={wp("20%")} height={wp("20%")} fill={screen === "Home" ? "#E6E1D9" : "#00000000"} />
-                </Pressable>
+                    <Pressable style={styles.icon} onPress={() => setScreen("Home")} disabled={screen === "Home"} >
+                        <Icon.Home width={wp("20%")} height={wp("20%")} fill={screen === "Home" ? "#E6E1D9" : "#00000000"} />
+                    </Pressable>
 
-                <Pressable style={styles.icon} onPress={() => setScreen("User")} disabled={screen === "User"} >
-                    <Icon.User width={wp("20%")} height={wp("20%")} fill={screen === "User" ? "#E6E1D9" : "#00000000"} />
-                </Pressable>
+                    <Pressable style={styles.icon} onPress={() => setScreen("User")} disabled={screen === "User"} >
+                        <Icon.User width={wp("20%")} height={wp("20%")} fill={screen === "User" ? "#E6E1D9" : "#00000000"} />
+                    </Pressable>
 
-                <Pressable style={styles.icon} onPress={() => setScreen("Settings")} disabled={screen === "Settings"} >
-                    <Icon.Settings width={wp("20%")} height={wp("20%")} fill={screen === "Settings" ? "#E6E1D9" : "#00000000"} />
-                </Pressable>
-            </View>
+                    <Pressable style={styles.icon} onPress={() => setScreen("Settings")} disabled={screen === "Settings"} >
+                        <Icon.Settings width={wp("20%")} height={wp("20%")} fill={screen === "Settings" ? "#E6E1D9" : "#00000000"} />
+                    </Pressable>
+                </View>
+            )}
         </View>
     )
 }

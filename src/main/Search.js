@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import * as Icon from '../util/Icon';
 import gs from '../util/GlobalStyles';
 
-export default function Search({ type, query, navigation, setUser, setBook, setType, setQuery }) {
+export default function Search({ type, query, navigation, setUser, setBook, setType, setQuery, nav }) {
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saveType, setSaveType] = useState(type);
@@ -29,7 +29,9 @@ export default function Search({ type, query, navigation, setUser, setBook, setT
                 setResults(data.result);
             }
         })
-        .finally(setLoading(false));
+        .finally(() => {
+            setLoading(false);
+    });
     }
 
     useEffect(() => {
@@ -84,6 +86,7 @@ export default function Search({ type, query, navigation, setUser, setBook, setT
         <View>
             <View style={styles.backContainer}>
                 <Pressable onPress={() => {
+                    nav(true);
                     setQuery("");
                     setType("user");
                     navigation("Feed");

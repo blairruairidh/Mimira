@@ -8,7 +8,7 @@ import ViewBook from "./component/ViewBook";
 import Review from "./component/Review";
 import Search from "./Search";
 
-export default function Feed() {
+export default function Feed({ setShowNav }) {
     const [posts, setPosts] = useState([]);
     const [version, setVersion] = useState("Feed");
     const [user, setUser] = useState("");
@@ -75,6 +75,7 @@ export default function Feed() {
     const handleSearch = () => {
         if(searchQuery && searchType) {
             setVersion("Search");
+            setShowNav(false);
         }
     }
 
@@ -113,7 +114,7 @@ export default function Feed() {
                 return (<OtherUser user={user} />);
 
             case "Search":
-                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} />);
+                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} />);
             
             case "Book":
                 return (<ViewBook book={book} />);
