@@ -17,14 +17,20 @@ export default function Library() {
     const [pageType, setPageType] = useState("Library");
     const [displayType, setDisplayType] = useState("Grid");
     const [sortDirection, setSortDirection] = useState("Asc");
+    let [status_from_book_page, setStatusFromBookPage] = useState(false);
     // Helpers
 
-    const renderBookPage = () => {
-            if (bookForPage !== null) {
-                return <BookPage book_parameter={bookForPage} setPageType={setPageType} />
-            } 
-        }
+    
+    const postBookPageUpdate = () => {
+        console.log("1");
+        
+        bookForPage.status = status_from_book_page;
+        updateStatus(bookForPage, status_from_book_page);
 
+        status_from_book_page = null;
+
+        updateAsyncLibrary();
+    }
     
 
     const refreshFromAsyncStorage = async () => {
@@ -79,6 +85,15 @@ export default function Library() {
         const stored = await AsyncStorage.getItem('books');
 
         setBooks(JSON.parse(stored));
+    }
+
+    const updateAsyncLibrary = async () => {
+        await AsyncStorage.setItem('books', JSON.stringify(books));
+        const stored = await AsyncStorage.getItem('books');
+        stored = (JSON.parse(stored))
+        stored.forEach(element => {
+            console.log(element.title + " " + element.status);
+        });
     }
 
     const getBook = (isbn) => {
@@ -144,7 +159,8 @@ export default function Library() {
     if (pageType === "Book") {
         return(
             <View>
-                { renderBookPage() }
+                {bookForPage !== null ? <BookPage book_parameter={bookForPage} setPageType={setPageType} setStatusFromBookPage={setStatusFromBookPage} /> : console.log("No book to display page for!")}
+                {bookForPage.status !== status_from_book_page && status_from_book_page !== null ? postBookPageUpdate() : null}
             </View>
         )
     } else if (pageType === "Filter"){
