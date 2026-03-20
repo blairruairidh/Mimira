@@ -6,8 +6,7 @@ import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { Dropdown } from 'react-native-element-dropdown';
 
-export default function BookPage({book_parameter, setPageType, setStatusFromBookPage}) {
-    const [book, setBook] = useState(book_parameter);
+export default function BookPage({bookForPage, setBookForPage, setPageType, setBookPageFlag}) {
     //const [screen, setScreen] = useState(null);
 
     const statusData = [
@@ -24,23 +23,23 @@ export default function BookPage({book_parameter, setPageType, setStatusFromBook
             </Pressable>
             <View>
                 <Text style={[gs.header, styles.label]}></Text>
-                <Image style={styles.cover} source={{uri:encodeURI(book.cover_link)}}/>
-                <Text style={[gs.text, gs.header]}>{book.title}</Text>
-                <Text style={[gs.text, gs.subtitle]}>{book.author}</Text>
+                <Image style={styles.cover} source={{uri:encodeURI(bookForPage.cover_link)}}/>
+                <Text style={[gs.text, gs.header]}>{bookForPage.title}</Text>
+                <Text style={[gs.text, gs.subtitle]}>{bookForPage.author}</Text>
                 <Text></Text>
-                <Text style={[gs.text, gs.subtitle]}>{book.date_published}</Text>
-                <Text style={[gs.text, gs.subtitle]}>Pages: {book.page_count}</Text>
-                <Text style={[gs.text, gs.subtitle]}>Genre: {book.category}</Text>
+                <Text style={[gs.text, gs.subtitle]}>{bookForPage.date_published}</Text>
+                <Text style={[gs.text, gs.subtitle]}>Pages: {bookForPage.page_count}</Text>
+                <Text style={[gs.text, gs.subtitle]}>Genre: {bookForPage.category}</Text>
                 <Text></Text>
-                <Text style={[gs.text, gs.subtitle]}>{book.description}</Text>
+                <Text style={[gs.text, gs.subtitle]}>{bookForPage.description}</Text>
             </View>
             <View>
                 <Text></Text>
                 <Text style={[gs.text, gs.header]}>Status:</Text>
                 <Dropdown style={[styles.dropdown, gs.input]} containerStyle={[gs.card, styles.dropdownContainer]} activeColor='#2E3440' itemTextStyle={gs.header} placeholderStyle={gs.subtitle} selectedTextStyle={gs.subtitle} 
-                data={statusData} placeholder={statusData.map( (s) => s.value === book.status )[0].label} value={book.status} onChange={(item) => {
-                    book.status = item.value;
-                    setStatusFromBookPage(book.status);
+                data={statusData} placeholder={statusData.map( (s) => s.value === bookForPage.status )[0].label} value={bookForPage.status} onChange={(item) => {
+                    bookForPage.status = item.value;
+                    setBookPageFlag(true);
                 }} maxHeight={hp("20%")} labelField="label" valueField="value"
                 />
             </View>

@@ -17,17 +17,14 @@ export default function Library() {
     const [pageType, setPageType] = useState("Library");
     const [displayType, setDisplayType] = useState("Grid");
     const [sortDirection, setSortDirection] = useState("Asc");
-    let [status_from_book_page, setStatusFromBookPage] = useState(false);
+    const [bookPageFlag, setBookPageFlag] = useState(false);
     // Helpers
 
     
     const postBookPageUpdate = () => {
-        console.log("1");
-        
-        bookForPage.status = status_from_book_page;
-        updateStatus(bookForPage, status_from_book_page);
+        updateStatus(bookForPage, bookForPage.status);
 
-        status_from_book_page = null;
+        setBookPageFlag(false);
 
         updateAsyncLibrary();
     }
@@ -89,11 +86,15 @@ export default function Library() {
 
     const updateAsyncLibrary = async () => {
         await AsyncStorage.setItem('books', JSON.stringify(books));
+        /*
         const stored = await AsyncStorage.getItem('books');
-        stored = (JSON.parse(stored))
-        stored.forEach(element => {
+        let array = (JSON.parse(stored))
+        console.log("4 " + stored)
+        array.forEach(element => {
             console.log(element.title + " " + element.status);
+        
         });
+        */
     }
 
     const getBook = (isbn) => {
@@ -159,8 +160,8 @@ export default function Library() {
     if (pageType === "Book") {
         return(
             <View>
-                {bookForPage !== null ? <BookPage book_parameter={bookForPage} setPageType={setPageType} setStatusFromBookPage={setStatusFromBookPage} /> : console.log("No book to display page for!")}
-                {bookForPage.status !== status_from_book_page && status_from_book_page !== null ? postBookPageUpdate() : null}
+                {bookForPage !== null ? <BookPage bookForPage={bookForPage} setBookForPage={setBookForPage} setPageType={setPageType} setBookPageFlag={setBookPageFlag} /> : console.log("No book to display page for!")}
+                {bookPageFlag ? postBookPageUpdate() : null}
             </View>
         )
     } else if (pageType === "Filter"){
