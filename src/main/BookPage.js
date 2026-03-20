@@ -3,21 +3,17 @@ import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-nat
 import { Text, View, Pressable, StyleSheet} from "react-native";
 import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
-import Library from "../main/Library";
 import * as Icon from "../util/Icon";
 
 export default function BookPage(props) {
     const [book, setBook] = useState(props.book_parameter);
     const [screen, setScreen] = useState(null);
 
-    if (screen === "Library") {
-        return <View><Library /></View>
-    }
     return (
         <View>
-            <Pressable style={styles.icon} onPress={() => setScreen("Library")} >
-                                <Icon.Close width={wp("20%")} height={wp("20%")} fill={"#E6E1D9"} />
-                            </Pressable>
+            <Pressable style={styles.icon} onPress={() => props.setPageType("Library")} >
+                <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
+            </Pressable>
             <View>
                 <Text style={[gs.text, gs.subtitle]}>{book.title}</Text>
                 <Text style={[gs.text, gs.subtitle]}>{book.author}</Text>
