@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import CreateReview from "./CreateReview";
 
-
-import BookPage from "../main/BookPage";
+import BookPage from "./BookPage";
 import FilterPage from './component/FilterPage';
+import Scanner from "./Scanner";
 
 export default function Library() {
     const [books, setBooks] = useState([]);
@@ -21,8 +22,8 @@ export default function Library() {
     // Helpers
 
     
-    const postBookPageUpdate = () => {
-        updateStatus(bookForPage, bookForPage.status);
+    const postBookPageUpdate = (book, status) => {
+        updateStatus(book, status);
 
         setBookPageFlag(false);
 
@@ -160,11 +161,16 @@ export default function Library() {
     if (pageType === "Book") {
         return(
             <View>
-                {bookForPage !== null ? <BookPage bookForPage={bookForPage} setBookForPage={setBookForPage} setPageType={setPageType} setBookPageFlag={setBookPageFlag} /> : console.log("No book to display page for!")}
-                {bookPageFlag ? postBookPageUpdate() : null}
+                {bookForPage !== null ? <BookPage book={bookForPage} setBook={setBookForPage} setPageType={setPageType} setBookPageFlag={setBookPageFlag} postBookPageUpdate={postBookPageUpdate} /> : console.log("No book to display page for!")}
             </View>
         )
-    } else if (pageType === "Filter"){
+    } else if (pageType === "Create Review") {
+        return (
+            <View>
+                <CreateReview book={bookForPage} setPageType={setPageType}/>
+            </View>
+        )
+    }else if (pageType === "Filter"){
         return(
             <View>
                 <FilterPage filter={currentFilter} setFilters={setCurrentFilter} setPageType={setPageType} setSort={setSort} sort={sortType} sortDirection={sortDirection} setSortDirection={setSortDirection}/>
@@ -173,7 +179,7 @@ export default function Library() {
     } else if (pageType === "Scan"){
         return(
             <View>
-                <Text>Scan Page</Text>
+                <Scanner books={books} setBooks={setBooks} setPageType={setPageType} />
             </View>
         )
     }

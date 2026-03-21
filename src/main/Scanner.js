@@ -1,7 +1,7 @@
 import { StyleSheet, View, Text, Button, Alert, ScrollView } from 'react-native';
 import { useState, useEffect } from 'react';
 import { Camera, CameraView } from 'expo-camera';
-function Scanner() {
+function Scanner({books, setBooks, setPageType}) {
     const [hasPermission, setHasPermission] = useState(null);
     const [scanned, setScanned] = useState(false);
     const [book, setBook] = useState(null);
@@ -18,17 +18,38 @@ function Scanner() {
 
     const handleBarcodeScanned = async ({ type, data }) => {
         setScanned(true);
-        // setTemp(temp+1);
-        try {
-            // const response = await fetch(`https://openlibrary.org/isbn/${data}.json`);
-            const response = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${data}`);
-            // const response = await fetch(``);
-            const json = await response.json();
-            setBook(json);
-        } catch (error) {
-            Alert.alert("Woops","Failed to fetch");
-        }
-    };
+        
+        fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/i/${book.isbn}`,{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'User': 'Silas',
+                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+            },
+            body: JSON.stringify({
+                'seen':seenPosts,
+            })
+        })
+        .then(async resp => {
+            if(resp.ok) {
+                const data = await resp.json();
+                
+                setBook(data);
+                setBooks(...books, book);
+                await AsyncStorage.setItem('books', JSON.stringify(books));
+            } 
+            
+            else {
+                Alert.alert("Error", resp.message);
+                console.log(resp.status);
+                console.log(resp);
+            }
+        })
+        .finally(() => {
+            setPageType("Library");
+        });
+    } 
+    
 
     if (hasPermission === null) {
         return <Text>Requesting for camera permission</Text>;

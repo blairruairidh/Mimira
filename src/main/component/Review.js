@@ -2,7 +2,7 @@ import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-nat
 import { View, StyleSheet, Text } from "react-native";
 import gs from "../../util/GlobalStyles";
 
-export default function Review({ review, setUser, setVersion, setBook }) {
+export default function Review({ review, setUser, setVersion, setBook, setShowNav }) {
     const reviewDate = new Date(review.created_at);
     const currDate = new Date();
 
@@ -38,6 +38,7 @@ export default function Review({ review, setUser, setVersion, setBook }) {
 
             <Text style={[gs.text, gs.subtitle, styles.text]} onPress={() => {
                 setVersion("Book");
+                setShowNav(false);
                 setBook(review.isbn);
             }}>{review.title}</Text>
 

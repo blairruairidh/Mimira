@@ -6,8 +6,10 @@ import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { Dropdown } from 'react-native-element-dropdown';
 
-export default function BookPage({bookForPage, setBookForPage, setPageType, setBookPageFlag}) {
+export default function BookPage({book, setBook, setPageType, setBookPageFlag, postBookPageUpdate}) {
     //const [screen, setScreen] = useState(null);
+    const [bookViewPageType, setBookViewPageType] = useState("Book");
+    const [status, setStatus] = useState(book.status);
 
     const statusData = [
         {label:"Owned", value:"owned"},
@@ -16,38 +18,68 @@ export default function BookPage({bookForPage, setBookForPage, setPageType, setB
         {label:"Read", value:"read"}
     ]
 
+    
     return (
-        <ScrollView>
-            <Pressable style={styles.icon} onPress={() => setPageType("Library")} >
+        <ScrollView contentContainerStyle={styles.container}>
+            <Pressable style={styles.icon} onPress={() => {postBookPageUpdate(book, status); setPageType("Library");}} >
                 <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
             </Pressable>
             <View>
-                <Text style={[gs.header, styles.label]}></Text>
-                <Image style={styles.cover} source={{uri:encodeURI(bookForPage.cover_link)}}/>
-                <Text style={[gs.text, gs.header]}>{bookForPage.title}</Text>
-                <Text style={[gs.text, gs.subtitle]}>{bookForPage.author}</Text>
-                <Text></Text>
-                <Text style={[gs.text, gs.subtitle]}>{bookForPage.date_published}</Text>
-                <Text style={[gs.text, gs.subtitle]}>Pages: {bookForPage.page_count}</Text>
-                <Text style={[gs.text, gs.subtitle]}>Genre: {bookForPage.category}</Text>
-                <Text></Text>
-                <Text style={[gs.text, gs.subtitle]}>{bookForPage.description}</Text>
+                <View style={[styles.bookInfo]}>
+                    <Image style={styles.cover} source={{uri:encodeURI(book.cover_link)}}/>
+                    <View style={[styles.bookInfoText]}>
+                        <Text style={[gs.text, gs.header]}>{book.title}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{book.author}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>Date Published: {book.date_published}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>Pages: {book.page_count}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>Genre: {book.category}</Text>
+                    </View>
+                </View>
+
+                <Text style={[gs.text, gs.subtitle]}>{book.description}</Text>
             </View>
             <View>
-                <Text></Text>
                 <Text style={[gs.text, gs.header]}>Status:</Text>
                 <Dropdown style={[styles.dropdown, gs.input]} containerStyle={[gs.card, styles.dropdownContainer]} activeColor='#2E3440' itemTextStyle={gs.header} placeholderStyle={gs.subtitle} selectedTextStyle={gs.subtitle} 
-                data={statusData} placeholder={statusData.map( (s) => s.value === bookForPage.status )[0].label} value={bookForPage.status} onChange={(item) => {
-                    bookForPage.status = item.value;
+                data={statusData} placeholder={statusData.map( (s) => s.value === book.status )[0].label} value={book.status} onChange={(item) => {
+                    setStatus(item.value);
                     setBookPageFlag(true);
                 }} maxHeight={hp("20%")} labelField="label" valueField="value"
                 />
+            </View>
+
+            <View style={styles.controlButton}>
+                <Pressable style={[styles.createReviewButton, gs.accent]} onPress={() => {
+                setPageType("Create Review");
+                }}>
+                    <Text style={[gs.header, gs.accent,styles.apply]}>
+                        Create Review
+                    </Text>
+                </Pressable>
             </View>
         </ScrollView>
     )
 }
 
+
 const styles = StyleSheet.create({
+    createReviewButton: {
+        borderRadius: hp('1%'),
+        padding: wp('1%')
+    },
+    controlButton: {
+        alignItems: "center",
+    },
+    bookInfo: {
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        marginBottom: hp('1%')
+        //gap: wp('1%'),
+    },
+    bookInfoText: {
+        width:wp('40%'),
+    },
     footer: {
         flexDirection: "row",
         justifyContent: "space-between",
@@ -57,8 +89,8 @@ const styles = StyleSheet.create({
         borderRadius: hp("2%"),
     },
     container: {
-        flex: 1,
-        //justifyContent: "flex-end",
+        maxHeight:hp('83%'),
+        //justifyContent: "flex-start",
         padding:wp("2%"),
         gap:hp("2%"),
     },
@@ -81,6 +113,10 @@ const styles = StyleSheet.create({
     },
     dropdownContainer:{
         borderColor:"none",
+        borderRadius:hp("1%"),
+    },
+    apply:{
+        padding:wp("2%"),
         borderRadius:hp("1%"),
     },
 });

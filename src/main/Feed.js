@@ -7,6 +7,7 @@ import gs from "../util/GlobalStyles";
 import ViewBook from "./component/ViewBook";
 import Review from "./component/Review";
 import Search from "./Search";
+import ReviewsForBook from "./ReviewsForBook"
 
 export default function Feed({ setShowNav }) {
     const [posts, setPosts] = useState([]);
@@ -16,7 +17,8 @@ export default function Feed({ setShowNav }) {
     const [searchType, setSearchType] = useState("user");
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
-    const [book, setBook] = useState("");
+    const [ISBN, setISBN] = useState("");
+    const [book, setBook] = useState(null);
     const has_fetched = useRef(false); // Fixes useEffect firing twice, should only be an issue in development
 
     const getPosts = async () => {
@@ -100,7 +102,7 @@ export default function Feed({ setShowNav }) {
 
                     <FlatList
                             data={posts}
-                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setBook} />}
+                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
                             keyExtractor={(item) => item.id.toString()}
                             onEndReached={getPosts}
                             onEndReachedThreshold={0.5}
@@ -114,10 +116,13 @@ export default function Feed({ setShowNav }) {
                 return (<OtherUser user={user} />);
 
             case "Search":
-                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} />);
+                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setISBN={setISBN} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} />);
             
             case "Book":
-                return (<ViewBook book={book} />);
+                return (<ViewBook isbn={ISBN} setISBN={setISBN} setBook={setBook} navigation={setVersion} setShowNav={setShowNav} />);
+
+            case "Reviews":
+                return (<ReviewsForBook book={book} navigation={setVersion} setUser={setUser} nav={setShowNav}/>)
         }
     }
 
