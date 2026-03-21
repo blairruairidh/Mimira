@@ -3,7 +3,7 @@ import { query } from '../db.js';
 // Services
 
 /** Get all books from the database
- * @returns All books in the datbase
+ * @returns All books in the database
 */
 export const getAllBooks = async () => {
     return await query("SELECT * FROM CS317Book");
@@ -18,7 +18,7 @@ export const getBookByIsbn = async (isbn) => {
 }
 
 /** Query the Books API for book info by ISBN
- * @param isbn The books ISBN
+ * @param {string} isbn The books ISBN
 */
 const queryBookAPIByIsbn = async (isbn) => {
     try {
@@ -32,7 +32,7 @@ const queryBookAPIByIsbn = async (isbn) => {
 }
 
 /** Add a book to the database
- * @param isbn The books ISBN to add
+ * @param {string} isbn The books ISBN to add
 */
 export const addBookToDB = async (isbn) => {
     const book = await queryBookAPIByIsbn(isbn);
@@ -45,8 +45,8 @@ export const addBookToDB = async (isbn) => {
     const book_info = book.items[0].volumeInfo;
 
     await query(
-        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?)"
-            [isbn, book_info.title, book_info.authors.join(", "), book_info.description, book_info.imageLinks.thumbnail, book_info.categories.join(", "), book_info.publishedDate, book_info.pageCount]
+        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [isbn, book_info.title, book_info.authors.join(", "), book_info.description, book_info.imageLinks.thumbnail, book_info.categories.join(", "), book_info.publishedDate, book_info.pageCount]
     );
 
     const info = {

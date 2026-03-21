@@ -1,9 +1,11 @@
 import * as service from '../services/search-service.js';
 import { validateUserRequest } from "../util/validation.js";
 
-/** Search for a book or user and return results
+/** Search for information in the database
  * @param req The users request
  * @param res The response to send to the user
+ * @example POST /api/search?user=Silas
+ * @example POST /api/search?book=1-234-567
 */
 export const searchForInfo = async (req, res) => {
     try {
@@ -27,8 +29,7 @@ export const searchForInfo = async (req, res) => {
                 res.send({
                     status: 400,
                     msg: "Malformed request received"
-                });
-                return;
+                })
             }
 
             res.send({
@@ -36,7 +37,7 @@ export const searchForInfo = async (req, res) => {
                 result: payload,
                 type: type,
                 count: payload.length
-            });
+            })
         }
     }
 
@@ -44,7 +45,7 @@ export const searchForInfo = async (req, res) => {
         res.status(500).send({
             status: 500,
             msg: "An internal error occurred whilst querying the database for search results",
-            error: `${err.name} => ${err.message}`
+			error: `${err.name} => ${err.message}`
         });
     }
 }

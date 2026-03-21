@@ -1,11 +1,7 @@
 import './config/env.js';
 
 import express from 'express';
-
-import book_router from './routes/books.js';
-import review_router from './routes/reviews.js';
-import user_router from './routes/users.js';
-import search_router from './routes/search.js';
+import * as router from './routes/routes.js';
 
 const app = express();
 const port = 3000;
@@ -17,16 +13,17 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/version/', (_, res) => {
     res.send({
         status: 200,
-        version: "1.1.0"
+        version: "1.2.0"
     });
 });
 
 // Mount router(s) to specified route(s)
 
-app.use('/api/books/', book_router);
-app.use('/api/reviews/', review_router);
-app.use('/api/users/', user_router);
-app.use('/api/search/', search_router);
+app.use('/api/books/', router.books);
+app.use('/api/reviews/', router.reviews);
+app.use('/api/users/', router.users);
+app.use('/api/search/', router.search);
+app.use('/api/library/', router.library);
 
 // Start listening for requests on port X
 app.listen(port);

@@ -1,10 +1,13 @@
 import express from "express";
-import { signupUser, loginUser, loginUserWithAuthToken } from '../controllers/user-controller.js';
+import * as control from '../controllers/user-controller.js';
 
 const router = express.Router();
 
-router.route("/signup").post(signupUser);
-router.route("/m/login").post(loginUser);
-router.route("/a/login").post(loginUserWithAuthToken);
+router.route("/signup").post(control.signupUser);
+router.route("/m/login").post(control.loginUser);
+router.route("/a/login").post(control.loginUserWithAuthToken);
+router.route("/logout").post(control.logoutUser);
+router.route("/info").post(control.getUser);
+router.route("/badge").post(control.setBadge);
 
 export default router;

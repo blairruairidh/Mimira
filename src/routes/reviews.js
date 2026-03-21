@@ -1,12 +1,12 @@
 import express from "express";
-import { getReviews, getReviewsForBookIsbn, getReviewsForFeed, getReviewsForUser, makeReviewForUser } from '../controllers/review-controller.js';
+import * as control from '../controllers/review-controller.js';
 
 const router = express.Router();
 
-router.route("/").post(getReviews);
-router.route("/i/:isbn").post(getReviewsForBookIsbn);
-router.route("/u/:user").post(getReviewsForUser);
-router.route("/add").post(makeReviewForUser);
-router.route("/feed").post(getReviewsForFeed)
+router.route("/").post(control.getReviews);
+router.route("/i/:isbn").post(control.getReviewsForBookIsbn);
+router.route("/u/:user").post(control.getReviewsForUser);
+router.route("/add").post(control.makeReviewForUser);
+router.route("/feed").post(control.getReviewsForFeed)
 
 export default router;

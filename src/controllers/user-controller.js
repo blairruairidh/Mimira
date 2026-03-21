@@ -1,9 +1,11 @@
 import * as service from '../services/user-service.js';
+import { validateUserRequest } from '../util/validation.js';
+import { getReviewsForUser } from '../services/review-service.js';
 
 /** Sign a user up to the service
  * @param req The users request info
  * @param res The response to send to the user
- * @example POST /api/user/signup
+ * @example POST /api/users/signup
 */
 export const signupUser = async (req, res) => {
     try {
@@ -55,8 +57,8 @@ export const signupUser = async (req, res) => {
     catch(err) {
         res.status(500).send({
             status: 500,
-            msg: "An internal error occurred whilst querying the database for user signup",
-            error: `${err.name} => ${err.message}`
+			msg: "An internal error occurred whilst querying the database for user signup",
+			error: `${err.name} => ${err.message}`
         });
     }
 }
@@ -64,7 +66,7 @@ export const signupUser = async (req, res) => {
 /** Log a user into the service
  * @param req The users request info
  * @param res The response to send to the user
- * @example POST /api/user/m/login
+ * @example POST /api/users/m/login
 */
 export const loginUser = async (req, res) => {
     try {
@@ -103,8 +105,35 @@ export const loginUser = async (req, res) => {
     catch(err) {
         res.status(500).send({
             status: 500,
-            msg: "An internal error occurred whilst querying the database for user manual login",
-            error: `${err.name} => ${err.message}`
+			msg: "An internal error occurred whilst querying the database for user manual login",
+			error: `${err.name} => ${err.message}`
+        });
+    }
+}
+
+/** Log a user out of the service
+ * @param req The users request
+ * @param res The response to send to the user
+ * @example POST /api/users/logout
+*/
+export const logoutUser = async (req, res) => {
+    try {
+        const is_valid = await validateUserRequest(req, res);
+
+        if(is_valid) {
+            await service.logoutUser(req.get("User"));
+
+            res.send({
+                status: 200
+            });
+        }
+    }
+
+    catch(err) {
+        res.status(500).send({
+            status: 500,
+			msg: "An internal error occurred whilst querying the database for user logout",
+			error: `${err.name} => ${err.message}`
         });
     }
 }
@@ -112,7 +141,7 @@ export const loginUser = async (req, res) => {
 /** Log a user into the service using the auth token & username
  * @param req The users request
  * @param res The response to the user
- * @example POST /api/user/a/login
+ * @example POST /api/users/a/login
 */
 export const loginUserWithAuthToken = async (req, res) => {
     try {
@@ -142,7 +171,71 @@ export const loginUserWithAuthToken = async (req, res) => {
     catch(err) {
         res.status(500).send({
             status: 500,
-            msg: "An internal error occurred whilst querying the database for user token login",
+			msg: "An internal error occurred whilst querying the database for user token login",
+			error: `${err.name} => ${err.message}`
+        });
+    }
+}
+
+/** Get information about a user
+ * @param req The user request
+ * @param res The response to send to the user
+ * @example POST /api/users/info
+*/
+export const getUser = async (req, res) => {
+    try {
+        const is_valid = await validateUserRequest(req, res);
+
+        if(is_valid) {
+            const user_info = await service.getUserInfo(req.get("User"));
+            const payload = await getReviewsForUser(req.get("User"));
+
+            return res.send({
+                status: 200,
+                user: user_info[0],
+                info: payload
+            });
+        }
+    }
+
+    catch(err) {
+        res.status(500).send({
+            status: 500,
+            msg: "An internal error occurred whilst querying the database",
+            error: `${err.name} => ${err.message}`
+        });
+    }
+}
+
+/** Set the users current badge
+ * @param req The user request
+ * @param res The response to the user
+ * @example POST /api/users/badge
+*/
+export const setBadge = async (req, res) => {
+    try {
+        const is_valid = await validateUserRequest(req, res);
+
+        if(is_valid) {
+            if(!req?.body) {
+                res.status(400).send({
+                    status: 400,
+                    msg: "Malformed request received"
+                });
+            }
+
+            await service.setUserBadgeID(req.get("User"),  req.body.id);
+
+            res.send({
+                status: 200
+            });
+        }
+    }
+
+    catch(err) {
+        res.status(500).send({
+            status: 500,
+            msg: "An internal error occurred whilst querying the database",
             error: `${err.name} => ${err.message}`
         });
     }

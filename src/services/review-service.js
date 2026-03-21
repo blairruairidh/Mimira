@@ -23,10 +23,17 @@ export const checkUserReviewExists = async (user, isbn) => {
 
 /** Get all reviews with a specified book isbn
  * @param {string} isbn The books isbn
+ * @param {number} limit The number of reviews to return
+ * @param {array} seen The IDs of previously seen book IDs
  * @returns An object containing all matching queries
 */
-export const getReviewsForBookIsbn = async (isbn) => {
-    return await query("SELECT * FROM CS317Review WHERE isbn = ? ORDER BY created_at DESC", [isbn]);
+export const getReviewsForBookIsbn = async (isbn, limit, seen) => {
+
+    if(seen.length == 0) {
+        return await query("SELECT * FROM CS317Review WHERE isbn = ? ORDER BY created_at DESC LIMIT ?", [isbn, limit]);
+    }
+
+    return await query("SELECT * FROM CS317Review WHERE isbn = ? AND id NOT IN (?) ORDER BY created_at DESC LIMIT ?", [isbn, seen, limit]);
 }
 
 /** Get all reviews posted by a user
@@ -46,7 +53,7 @@ export const getReviewsForUser = async (user) => {
 export const getFeedReviews = async (user, limit, seen) => {
     const mention_pattern = `%@[${user}]%`;
 
-    if(seen.length === 0) {
+    if(seen.length == 0) {
         return await query("SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE r.is_mention = FALSE OR r.content LIKE ? ORDER BY r.created_at DESC LIMIT ?", [mention_pattern, limit]);
     }
 

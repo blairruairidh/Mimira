@@ -1,8 +1,8 @@
 import express from "express";
-import { searchForInfo } from '../controllers/search-controller.js';
+import * as control from '../controllers/search-controller.js';
 
 const router = express.Router();
 
-router.route("/").post(searchForInfo);
+router.route("/").post(control.searchForInfo);
 
 export default router;

@@ -2,6 +2,34 @@ import { query } from '../db.js';
 import { randomBytes, subtle } from 'crypto';
 import { v4 as uuidv4 } from 'uuid';
 
+// Helpers
+
+/** Generate a unique uuid4 token
+ * @returns {string} The unique uuid4 token as a string
+*/
+export const generateLoginToken = () => {
+    return uuidv4();
+}
+
+/** Encrypt a users password using SHA256 & salting
+ * @param {string} password The password to encrypt
+ * @returns {{ hash: string, salt: string }} An object containing both the hashed password & the salt used in the encryption process
+*/
+export const encryptPassword = async (password) => {
+    // https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest
+
+    const salt = randomBytes(25).toString('hex');
+
+    const encoded_password = new TextEncoder().encode(password + salt);
+    const hash_buffer = await subtle.digest("SHA-256", encoded_password);
+    const hash_hex = Buffer.from(new Uint8Array(hash_buffer)).toString('hex');
+
+    return {
+        hash: hash_hex,
+        salt: salt
+    };
+}
+
 // Services
 
 /** Validate whether a user is already signed up to the service
@@ -24,25 +52,6 @@ export const doesUsernameExist = async (username) => {
     return does_user_exist.length > 0;
 }
 
-/** Encrypt a users password using SHA256 & salting
- * @param {string} password The password to encrypt
- * @returns {{ hash: string, salt: string }} An object containing both the hashed password & the salt used in the encryption process
-*/
-export const encryptPassword = async (password) => {
-    // https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest
-
-    const salt = randomBytes(25).toString('hex');
-
-    const encoded_password = new TextEncoder().encode(password + salt);
-    const hash_buffer = await subtle.digest("SHA-256", encoded_password);
-    const hash_hex = Buffer.from(new Uint8Array(hash_buffer)).toString('hex');
-
-    return {
-        hash: hash_hex,
-        salt: salt
-    };
-}
-
 /** Sign a user up to the service using their email, username & hash-salt pair
  * @param {string} email The users email
  * @param {string} username The users username
@@ -55,13 +64,6 @@ export const signupUser = async (email, username, key) => {
     await query("INSERT INTO CS317User (email, username, pword, salt, ltoken) VALUES (?, ?, ?, ?, ?)", [email, username, key.hash, key.salt, token]);
 
     return token;
-}
-
-/** Generate a unique uuid4 token
- * @returns {string} The unique uuid4 token as a string
-*/
-export const generateLoginToken = () => {
-    return uuidv4();
 }
 
 /** Validate a users authentication token from the db
@@ -91,8 +93,6 @@ export const validateManualLoginCredentials = async (email, password) => {
     const hash_buffer = await subtle.digest("SHA-256", encoded_password);
     const hash_hex = Buffer.from(new Uint8Array(hash_buffer)).toString('hex');
 
-    console.error(`HASHED INPUT: ${hash_hex}`);
-
     return hash_hex === user[0].pword;
 }
 
@@ -107,4 +107,29 @@ export const manualUserLogin = async (email) => {
     const user = await query("SELECT username FROM CS317User WHERE email = ?", [email]);
 
     return [user[0], token];
+}
+
+/** Get information about a user with a given username
+ * @param {string} user The username to get info abour
+ * @return The information about the user
+*/
+export const getUserInfo = async (user) => {
+    const out = await query("SELECT username, badge_id FROM CS317User WHERE username = ?", [user]);
+    return out;
+}
+
+/** Set the users badge ID
+ * @param {string} user The users username
+ * @param {number} id The new badge ID
+*/
+export const setUserBadgeID = async (user, id) => {
+    await query("UPDATE CS317User SET badge_id = ? WHERE username = ?", [id, user]);
+}
+
+/** Log a user out and update their login token
+ * @param {string} user The user to log out
+*/
+export const logoutUser = async (user) => {
+    const token = generateLoginToken();
+    await query("UPDATE CS317User SET ltoken = ? WHERE username = ?", [token, user]);
 }
