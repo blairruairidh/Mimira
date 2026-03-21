@@ -102,7 +102,7 @@ export default function Feed({ setShowNav }) {
 
                     <FlatList
                             data={posts}
-                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
+                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setISBN} setShowNav={setShowNav} />}
                             keyExtractor={(item) => item.id.toString()}
                             onEndReached={getPosts}
                             onEndReachedThreshold={0.5}

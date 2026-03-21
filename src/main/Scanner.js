@@ -1,9 +1,15 @@
-import { StyleSheet, View, Text, Button, Alert, ScrollView } from 'react-native';
-import { useState, useEffect } from 'react';
+import { StyleSheet, View, Text, Button, Alert, ScrollView, Pressable } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
 import { Camera, CameraView } from 'expo-camera';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import gs from '../util/GlobalStyles';
+import * as Icon from "../util/Icon";
+
+
 function Scanner({books, setBooks, setPageType}) {
     const [hasPermission, setHasPermission] = useState(null);
     const [scanned, setScanned] = useState(false);
+    const scanRef = useRef(false);
     const [book, setBook] = useState(null);
     const [temp, setTemp] = useState(0);
 
@@ -17,26 +23,33 @@ function Scanner({books, setBooks, setPageType}) {
     }, []);
 
     const handleBarcodeScanned = async ({ type, data }) => {
+        if (scanRef.current) {
+            return;
+        }
+
         setScanned(true);
+        scanRef.current = true;
         
-        fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/i/${book.isbn}`,{
+        if (books.filter((b) => b.isbn === data).length > 0) {
+            Alert.alert("You already have that book.")
+            setPageType("Library");
+            return;
+        }
+
+        fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/books/${data}`,{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'User': 'Silas',
                 'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
-            },
-            body: JSON.stringify({
-                'seen':seenPosts,
-            })
+            }
         })
         .then(async resp => {
             if(resp.ok) {
-                const data = await resp.json();
-                
-                setBook(data);
-                setBooks(...books, book);
-                await AsyncStorage.setItem('books', JSON.stringify(books));
+                const newBook = await resp.json();
+                const newBooks = [...books, newBook];
+                await AsyncStorage.setItem('books', JSON.stringify(newBooks));
+                setBooks(newBooks);
             } 
             
             else {
@@ -44,7 +57,7 @@ function Scanner({books, setBooks, setPageType}) {
                 console.log(resp.status);
                 console.log(resp);
             }
-        })
+        }) 
         .finally(() => {
             setPageType("Library");
         });
@@ -60,45 +73,53 @@ function Scanner({books, setBooks, setPageType}) {
 
     return (
         <View style={styles.container}>
-            {scanned === false && (<CameraView
-                onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
-                barcodeScannerSettings={{
-                    barcodeTypes: ['ean13'],
-                }}
-                style={styles.camera}
-            /> )}
-            {book && (
-                <ScrollView>
-                    {/* <Text>{temp}</Text> */}
-                    <Text>Result:</Text>
-                    <Text>{JSON.stringify(book, null, 2)}</Text>
-                </ScrollView>
-            )}
-            {scanned && (
-                <Button title={"Tap to Scan Again"} onPress={() => {
-                    setScanned(false);
-                    setBook(null);
-                }} />
-            )}
-        </View>
-    );
+            <Pressable onPress={() => {
+                setPageType("Library");
+                }}>
+                <Text style={[ gs.header, styles.back]}>
+                    <Icon.Close />
+                </Text>
+            </Pressable>
+            <View style={styles.scannerContainer}>
+                {scanned === false && (<View style={styles.cameraContainer}>
+                        <CameraView
+                        onBarcodeScanned={scanned ? undefined : handleBarcodeScanned}
+                        barcodeScannerSettings={{
+                            barcodeTypes: ['ean13'],
+                        }}
+                        style={styles.camera}
+                        active={!scanned}/> 
+                    </View> )}
+                <Text style={[ gs.text, gs.header]}>Scan the barcode on the back of your book</Text>
+            </View>
+        </View>);
 }
 
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
+        //flex: 1,
         justifyContent: 'flex-start',
-        padding:50,
+        gap: hp('2%'),
+        //alignItems: 'center',
+        //padding:50,
+    },
+    scannerContainer: {
+        alignItems: 'center',
+        gap: hp('2%'),
     },
     camera: {
-        width:'80%',
-        height:'50%',
-        alignSelf:'center',
-        aspectRatio: 1,
-        borderWidth: 2,
-        borderColor: 'white',
-        borderRadius:10,
+        width: "100%",
+        height: "100%",
+        //flex: 1,
+        //borderWidth: 2,
+        //borderColor: 'white',
+        //borderRadius:10,
     },
+    cameraContainer: {
+        width: wp('80%'),
+        height: hp('50%'),
+        alignSelf: 'center',
+    }
 });
 
 export default Scanner;
