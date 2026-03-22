@@ -7,8 +7,10 @@ import * as Icon from "../util/Icon";
 import Library from "./Library";
 import Feed from './Feed';
 import Map from './Map';
+import Settings from './Settings';
 
-export default function MainApp() {
+
+export default function MainApp({ login }) {
     const [screen, setScreen] = useState("Home");
     const [showNav, setShowNav] = useState(true);
     
@@ -22,6 +24,9 @@ export default function MainApp() {
 
             case "Library":
                 return (<Library />);
+            
+            case "Settings":
+                return (<Settings setLoggedIn={login} />);
         }
     }
 
