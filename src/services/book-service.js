@@ -44,21 +44,21 @@ export const addBookToDB = async (isbn) => {
 
     const book_info = book.items[0].volumeInfo;
 
-    await query(
-        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [isbn, book_info.title, book_info.authors.join(", "), book_info.description, book_info.imageLinks.thumbnail, book_info.categories.join(", "), book_info.publishedDate, book_info.pageCount]
-    );
-
     const info = {
         "isbn": isbn,
         "title": book_info.title,
         "author": book_info.authors.join(", "),
         "description": book_info.description,
-        "cover_link": book_info.imageLinks.thumbnail,
+        "cover_link": book_info?.imageLinks?.thumbnail ? book_info?.imageLinks?.thumbnail : "https://www.google.com",
         "category": book_info.categories.join(", "),
-        "date_published": book_info.publishedDate,
+        "date_published": parseInt(book_info.publishedDate),
         "page_count": book_info.pageCount
-    }
+    };
+
+    await query(
+        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [isbn, info.title, info.author, info.description, info.cover_link, info.category, info.date_published, info.page_count]
+    );
 
     return info;
 }

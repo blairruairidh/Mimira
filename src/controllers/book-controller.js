@@ -84,30 +84,30 @@ export const getBookByIsbn = async (req, res) => {
 		const is_valid = await validateUserRequest(req, res);
 
 		if(is_valid) {
-			if(!req?.body?.isbn) {
+			if(!req?.params?.isbn) {
 				res.status(400).send({
 					status: 400,
 					msg: "Malformed request received, no ISBN"
 				})
 			}
 
-			if(!isValidISBN(req.body.isbn)) {
-				res.status(400).send({
-					status: 400,
-					msg: "Invalid ISBN detected"
-				});
-			}
+			// if(!isValidISBN(req.params.isbn)) {
+			// 	res.status(400).send({
+			// 		status: 400,
+			// 		msg: "Invalid ISBN detected"
+			// 	});
+			// }
 
-			const payload = await service.getBookByIsbn(req.body.isbn);
+			const payload = await service.getBookByIsbn(req.params.isbn);
 
 			// Did not find book ISBN
 			if(payload.length === 0) {
-				const book_info = await service.addBookToDB(req.body.isbn);
+				const book_info = await service.addBookToDB(req.params.isbn);
 
 				if(!book_info) {
 					res.status(404).send({
 						status: 404,
-						isbn: req.body.isbn,
+						isbn: req.params.isbn,
 						msg: "Unable to find a book with the designated isbn"
 					});
 
@@ -116,7 +116,7 @@ export const getBookByIsbn = async (req, res) => {
 
 				return res.send({
 					status: 200,
-					isbn: req.param.isbn,
+					isbn: req.params.isbn,
 					book: book_info,
 				});
 			}
