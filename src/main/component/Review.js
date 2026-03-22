@@ -30,7 +30,7 @@ export default function Review({ review, setUser, setVersion, setISBN, setShowNa
     };
 
     return(
-        <View style={[styles.card,gs.card]}>
+        <View style={[styles.card,gs.input]}>
             <View style={styles.top}>
                 <Text style={[gs.bold, gs.header, styles.header]} onPress={() => handleMentionPress(review.username)} >{review.username}</Text>
                 <Text style={[gs.text, styles.date, styles.text]} >{displayDate}</Text>

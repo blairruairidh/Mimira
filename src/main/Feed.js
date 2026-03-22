@@ -110,7 +110,8 @@ export default function Feed({ setShowNav }) {
                             onEndReached={getPosts}
                             onEndReachedThreshold={0.5}
                             contentContainerStyle={styles.feed}
-                            ListFooterComponent={loading && <Text style={[gs.text,gs.header]}>Loading more posts...</Text>}
+                            style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%")}]}
+                            ListFooterComponent={loading && <Text style={[gs.text,gs.header,{textAlign:"center",fontSize:hp("2%")}]}>Loading more posts...</Text>}
                     />
                 </View>
             );

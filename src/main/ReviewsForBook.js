@@ -4,6 +4,8 @@ import { Text, View, FlatList, Pressable, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Icon from "../util/Icon";
 import gs from "../util/GlobalStyles";
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+
 
 export default function ReviewsForBook({book, setBook, navigation, setUser, nav, setVersion}) {
     // Get reviews for book
@@ -43,7 +45,6 @@ export default function ReviewsForBook({book, setBook, navigation, setUser, nav,
         .then(async resp => {
             if(resp.ok) {
                 const data = await resp.json();
-                console.log(data.reviews);
 
                 if(data.reviews.length > 0) {
                     setPosts(prevPosts => {
@@ -77,7 +78,7 @@ export default function ReviewsForBook({book, setBook, navigation, setUser, nav,
 
 
     return(
-        <View>
+        <View style={{gap:hp("2%")}}>
             <View style={styles.backContainer}>
                 <Pressable onPress={() => {
                     navigation("Book");
@@ -87,23 +88,41 @@ export default function ReviewsForBook({book, setBook, navigation, setUser, nav,
                     </Text>
                 </Pressable>
             </View>
-            <Text style={[gs.header, styles.label]}>{book.title}</Text>
-            <Text style={[gs.header, styles.label]}>{book.author}</Text>
+            <View style={styles.textContainer}>
+                <Text style={[gs.header,gs.text, styles.label]}>{book.title}</Text>
+                <Text style={[gs.header,gs.text, styles.label]}>{book.author}</Text>
+            </View>
+            <View>
+            <Text style={[gs.text,gs.header,{fontSize:hp("3%"), marginLeft:wp("2%")}]}>Reviews:</Text>
             <FlatList
                     data={posts}
                     renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setBook} setShowNav={nav} />}
                     keyExtractor={(item) => item.id.toString()}
                     onEndReached={getPosts}
                     onEndReachedThreshold={0.5}
-                    contentContainerStyle={styles.feed}
-                    ListFooterComponent={loading && <Text style={[gs.text,gs.header]}>Loading more posts...</Text>}
+                    contentContainerStyle={[styles.feed]}
+                    style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%")}]}
+                    ListFooterComponent={loading && <Text style={[gs.text,gs.header,{textAlign:"center", fontSize:hp("2%")}]}>Loading more posts...</Text>}
             />
+            </View>
         </View>
     );
 
     
 }
 
- const styles = StyleSheet.create([
-
- ])
+ const styles = StyleSheet.create({
+    label:{
+        fontSize:hp("3%"),
+        textAlign:"center",
+    },
+    textContainer:{
+        alignItems:"center",
+        justifyContent:"center",
+        gap:hp("1%")
+    },
+    feed: {
+        gap: hp("2%"),
+        padding: wp("2%"),
+    },
+ })
