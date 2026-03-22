@@ -1,11 +1,12 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { StyleSheet, Text, View, Pressable, TextInput } from "react-native";
 import { useEffect, useState } from "react";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import * as Icon from '../util/Icon';
 import gs from '../util/GlobalStyles';
 
-export default function Search({ type, query, navigation, setUser, setBook, setType, setQuery, nav }) {
+export default function Search({ type, query, navigation, setUser, setISBN, setType, setQuery, nav }) {
     const [results, setResults] = useState([]);
     const [loading, setLoading] = useState(true);
     const [saveType, setSaveType] = useState(type);
@@ -14,12 +15,13 @@ export default function Search({ type, query, navigation, setUser, setBook, setT
         setLoading(true);
         setSaveType(type);
 
+        const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
         await fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/search?${type}=${query}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'User': 'Silas',
-                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+                'User': user[0][1],
+                'AuthToken': user[1][1],
             },
         })
         .then(async resp => {
@@ -71,7 +73,7 @@ export default function Search({ type, query, navigation, setUser, setBook, setT
                     results.map((b,i) => {
                         return (
                             <Pressable key={i} style={[gs.card,styles.result]} onPress={() => {
-                                setBook(b.isbn);
+                                setISBN(b.isbn);
                                 navigation("Book");
                             }}>
                                 <Text style={[gs.text,gs.header,styles.username]}>{b.title}</Text>

@@ -1,4 +1,5 @@
 import { StyleSheet, View, Text, Button, Alert, ScrollView, Pressable } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect, useRef } from 'react';
 import { Camera, CameraView } from 'expo-camera';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -30,27 +31,33 @@ function Scanner({books, setBooks, setPageType}) {
         setScanned(true);
         scanRef.current = true;
         
-        if (books.filter((b) => b.isbn === data).length > 0) {
+        if (books !== null && books.filter((b) => b.isbn === data).length > 0) {
             Alert.alert("You already have that book.")
             setPageType("Library");
             return;
         }
-
+        const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
         fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/books/${data}`,{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'User': 'Silas',
-                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+                'User': user[0][1],
+                'AuthToken': user[1][1],
             }
         })
         .then(async resp => {
             if(resp.ok) {
                 const newBook = await resp.json();
-                const newBooks = [...books, newBook];
+                newBook.book.status = "owned";
+                let newBooks = [];
+                if(books === null){
+                    newBooks = [newBook.book];
+                } else{
+                    newBooks = [...books,newBook.book];
+                }
                 await AsyncStorage.setItem('books', JSON.stringify(newBooks));
                 setBooks(newBooks);
-            } 
+            }
             
             else {
                 Alert.alert("Error", resp.message);
@@ -59,6 +66,8 @@ function Scanner({books, setBooks, setPageType}) {
             }
         }) 
         .finally(() => {
+            setScanned(false);
+            scanRef.current = false;
             setPageType("Library");
         });
     } 
@@ -90,6 +99,10 @@ function Scanner({books, setBooks, setPageType}) {
                         style={styles.camera}
                         active={!scanned}/> 
                     </View> )}
+
+                {scanned === true && (
+                    <Text>Processing your scanned book please wait.</Text>
+                )}
                 <Text style={[ gs.text, gs.header]}>Scan the barcode on the back of your book</Text>
             </View>
         </View>);

@@ -88,7 +88,7 @@ export default function Map() {
 				setBookstores(data.elements || []);
 			})
 			.catch(err => {
-				console.log(`${err} => ${JSON.stringify(resp)}`);
+				console.log(`${err}`);
 
 				if(err.name === "AbortError") {
 					Alert.alert("Timeout", "Getting bookstores took too long, please try again in a bit");

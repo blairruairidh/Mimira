@@ -1,6 +1,7 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
 import { useEffect, useState, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import OtherUser from "./testing/OtherUser";
 import gs from "../util/GlobalStyles";
@@ -29,12 +30,14 @@ export default function Feed({ setShowNav }) {
 
         const seenPosts = posts.map(p => p.id);
 
+        const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
+
         fetch('https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/feed',{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'User': 'Silas',
-                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+                'User': user[0][1],
+                'AuthToken': user[1][1],
             },
             body: JSON.stringify({
                 'seen':seenPosts,
@@ -61,8 +64,8 @@ export default function Feed({ setShowNav }) {
             } 
             
             else {
-                console.log(resp.status);
-                console.log(resp);
+                // console.log(resp.status);
+                // console.log(resp);
             }
         })
         .finally(() => {
@@ -102,7 +105,7 @@ export default function Feed({ setShowNav }) {
 
                     <FlatList
                             data={posts}
-                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setISBN} setShowNav={setShowNav} />}
+                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
                             keyExtractor={(item) => item.id.toString()}
                             onEndReached={getPosts}
                             onEndReachedThreshold={0.5}
@@ -116,13 +119,13 @@ export default function Feed({ setShowNav }) {
                 return (<OtherUser user={user} />);
 
             case "Search":
-                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setISBN={setISBN} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} />);
+                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setISBN={setISBN} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} setBook={setBook} />);
             
             case "Book":
                 return (<ViewBook isbn={ISBN} setISBN={setISBN} setBook={setBook} navigation={setVersion} setShowNav={setShowNav} />);
 
             case "Reviews":
-                return (<ReviewsForBook book={book} navigation={setVersion} setUser={setUser} nav={setShowNav}/>)
+                return (<ReviewsForBook book={book} navigation={setVersion} setUser={setUser} nav={setShowNav} setISBN={setISBN} />)
         }
     }
 

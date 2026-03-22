@@ -1,5 +1,6 @@
 import {Text, View, Pressable, StyleSheet, ScrollView, Image, TextInput, Alert} from "react-native";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { useState } from "react";
@@ -17,12 +18,13 @@ export default function CreateReview({book, setPageType}) {
         if (numberRating === "" && reviewText === ""){
             Alert.alert("EMPTY REVIEW. Put something in both boxes and then press submit.");
         } else {
+            const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
             await fetch('https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/add',{
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'User': 'Silas',
-                    'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+                    'User': user[0][1],
+                    'AuthToken': user[1][1],
                 },
                 body: JSON.stringify({
                     'isbn': book.isbn,
@@ -30,7 +32,10 @@ export default function CreateReview({book, setPageType}) {
                     'review': numberRating*1,
                 }) 
             }) .then (async resp => {
-                if (!resp.ok) {
+                if (resp.status === 403){
+                    Alert.alert("You already have a review for this book.");
+                }
+                else if (!resp.ok) {
                     Alert.alert("Could not send your review to the server. Try again later.");
                 }
             }) .finally (() => {
@@ -52,7 +57,7 @@ export default function CreateReview({book, setPageType}) {
                 </View>
             </View>
             <View style={styles.form}>
-                <TextInput style={[styles.reviewInput, gs.card, gs.header]} placeholder="Rate your experience out of 5..." placeholderTextColor={"#e6e1d9cc"} value={numberRating} onChangeText={checkNumberRating} autoCapitalize='none' />
+                <TextInput style={[styles.reviewInput, gs.card, gs.header]} placeholder="Rate your experience out of 5..." placeholderTextColor={"#e6e1d9cc"} value={numberRating} onChangeText={checkNumberRating} autoCapitalize='none' keyboardType="numeric" />
                 <TextInput style={[styles.reviewInput, gs.card, gs.header, {maxHeight:hp('60%')}]} placeholder="Write your review here..." placeholderTextColor={"#e6e1d9cc"} value={reviewText} onChangeText={setReviewText} multiline={true} />
                 
                 <View style={styles.controlButton}>

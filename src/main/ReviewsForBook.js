@@ -1,6 +1,11 @@
 import Review from "./component/Review";
+import { useState, useEffect, useRef } from "react";
+import { Text, View, FlatList, Pressable, StyleSheet } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Icon from "../util/Icon";
+import gs from "../util/GlobalStyles";
 
-export default function ReviewsForBook({book, setBook, navigation, setUser, nav}) {
+export default function ReviewsForBook({book, setBook, navigation, setUser, nav, setVersion}) {
     // Get reviews for book
     // display them 
     const [posts, setPosts] = useState([]);
@@ -20,20 +25,25 @@ export default function ReviewsForBook({book, setBook, navigation, setUser, nav}
             navigation("Book")
         }
 
-        fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/i/${book.isbn}`,{
+        const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
+
+        fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/i`,{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'User': 'Silas',
-                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+                'User': user[0][1],
+                'AuthToken': user[1][1],
             },
             body: JSON.stringify({
+                'isbn':book.isbn,
                 'seen':seenPosts,
+                'limit':20,
             })
         })
         .then(async resp => {
             if(resp.ok) {
                 const data = await resp.json();
+                console.log(data.reviews);
 
                 if(data.reviews.length > 0) {
                     setPosts(prevPosts => {
@@ -93,3 +103,7 @@ export default function ReviewsForBook({book, setBook, navigation, setUser, nav}
 
     
 }
+
+ const styles = StyleSheet.create([
+
+ ])
