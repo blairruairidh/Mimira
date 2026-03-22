@@ -1,5 +1,5 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { View, StyleSheet, Pressable } from "react-native";
+import { View, StyleSheet, Pressable, Settings } from "react-native";
 import { useState } from "react";
 
 import gs from '../util/GlobalStyles';
@@ -7,8 +7,9 @@ import * as Icon from "../util/Icon";
 import Library from "./Library";
 import Feed from './Feed';
 import Map from './Map';
+import Settings from './Settings';
 
-export default function MainApp() {
+export default function MainApp({ login: setLoggedIn }) {
     const [screen, setScreen] = useState("Home");
     const [showNav, setShowNav] = useState(true);
     
@@ -22,6 +23,9 @@ export default function MainApp() {
 
             case "Library":
                 return (<Library />);
+            
+            case "Settings":
+                return (<Settings setLoggedIn={setLoggedIn} />);
         }
     }
 
