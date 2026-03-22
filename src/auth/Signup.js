@@ -1,5 +1,5 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { View, Text, TextInput, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, Alert, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
@@ -12,16 +12,22 @@ export default function Signup(props) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
+    const [working, setWorking] = useState(false);
 
     const handleSignup = async () => {
-        const regex = /[\s@]+/;
+        setWorking(true);
+        const regex = /[a-zA-Z0-9_.-]+/;
 
         if(!email || !username || !password || !confirmPassword) {
             Alert.alert("Signup Error","Inputs cannot be empty, please try again.");
         }
 
-        else if(regex.test(username)) {
-            Alert.alert("Signup Error","Username cannot contain '@' or spaces, please try again.");
+        else if(!regex.test(username)) {
+            Alert.alert("Signup Error","Username can only contain a-z, A-Z, 0-9, _, ., and -");
+        }
+
+        else if(username.length > 18){
+            Alert.alert("Signup Error", "Usernames have to be less than or equal to 18 characters long");
         }
 
         else if(password !== confirmPassword) {
@@ -74,56 +80,66 @@ export default function Signup(props) {
                             break;
                     }
                 }
+            }).finally(() => {
+                setWorking(false);
             });
         }
     }
 
     return(
         <View style={[gs.bg,styles.container]}>
-            <View style={styles.backContainer}>
-                <Pressable onPress={() => props.navigate("Splash")}>
-                    <Text style={[gs.header,styles.back]}>
-                        <Icon.Close />
-                    </Text>
-                </Pressable>
-            </View>
-
-            <View style={styles.mainContainer}>
-                <View style={styles.info}>
-                    <Text style={[gs.header, styles.main]}>Signup</Text>
-                    <Text style={[gs.subtitle, styles.secondary]}>Start a new journey today</Text>
-                </View>
-        
-                <View style={styles.form}>
-                    <View>
-                        <Text style={[gs.subtitle, styles.formLabel]}>Display Name</Text>
-                        <TextInput style={[gs.input, gs.header, styles.input]} placeholder="SilasBreakdown" 
-                        placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={username} onChangeText={setUsername}/>
-                    </View>
-
-                    <View>
-                        <Text style={[gs.subtitle,styles.formLabel]}>Email</Text>
-                        <TextInput style={[gs.input,gs.header,styles.input]} placeholder="silas.breakdown@mech.com" 
-                        placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={email} onChangeText={setEmail}/>
-                    </View>
-
-                    <View>
-                        <Text style={[gs.subtitle, styles.formLabel]}>Password</Text>
-                        <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
-                        placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={password} onChangeText={setPassword}/>
-                    </View>
-
-                    <View>
-                        <Text style={[gs.subtitle, styles.formLabel]}>Confirm Password</Text>
-                        <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
-                        placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={confirmPassword} onChangeText={setConfirmPassword}/>
-                    </View>
-
-                    <Pressable style={[gs.accent, styles.button]} onPress={handleSignup}>
-                        <Text style={[gs.header, styles.buttonText]}>Signup</Text>
+            {working === false && (<View>
+                <View style={styles.backContainer}>
+                    <Pressable onPress={() => props.navigate("Splash")}>
+                        <Text style={[gs.header,styles.back]}>
+                            <Icon.Close />
+                        </Text>
                     </Pressable>
                 </View>
-            </View>
+
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss} 
+                                accessible={false}>
+                <View style={styles.mainContainer}>
+                    <View style={styles.info}>
+                        <Text style={[gs.header, styles.main]}>Signup</Text>
+                        <Text style={[gs.subtitle, styles.secondary]}>Start a new journey today</Text>
+                    </View>
+            
+                    <View style={styles.form}>
+                        <View>
+                            <Text style={[gs.subtitle, styles.formLabel]}>Display Name</Text>
+                            <TextInput style={[gs.input, gs.header, styles.input]} placeholder="SilasBreakdown" 
+                            placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={username} onChangeText={setUsername} onBlur={Keyboard.dismiss}/>
+                        </View>
+
+                        <View>
+                            <Text style={[gs.subtitle,styles.formLabel]}>Email</Text>
+                            <TextInput style={[gs.input,gs.header,styles.input]} placeholder="silas.breakdown@mech.com" 
+                            placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={email} onChangeText={setEmail} onBlur={Keyboard.dismiss}/>
+                        </View>
+
+                        <View>
+                            <Text style={[gs.subtitle, styles.formLabel]}>Password</Text>
+                            <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
+                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={password} onChangeText={setPassword} onBlur={Keyboard.dismiss}/>
+                        </View>
+
+                        <View>
+                            <Text style={[gs.subtitle, styles.formLabel]}>Confirm Password</Text>
+                            <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
+                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={confirmPassword} onChangeText={setConfirmPassword} onBlur={Keyboard.dismiss}/>
+                        </View>
+
+                        <Pressable style={[gs.accent, styles.button]} onPress={handleSignup}>
+                            <Text style={[gs.header, styles.buttonText]}>Signup</Text>
+                        </Pressable>
+                    </View>
+                </View>
+                </TouchableWithoutFeedback>
+            </View>)}
+            {working && (
+                <Text style={[gs.text,gs.header,{alignSelf:"center",fontSize:hp("5%")}]}>Loading</Text>
+            )} 
         </View>
     );
 }
@@ -137,13 +153,11 @@ const styles = StyleSheet.create({
     },
     backContainer: {
         paddingHorizontal: wp('2.5%'),
-        flex:1,
     },
     mainContainer: {
         justifyContent:"flex-start",
         alignItems: "center",
-        flex:8,
-        gap: hp('7.5%'),
+        gap: hp('5%'),
     },
     main: {
         fontFamily: "Satoshi",
@@ -163,7 +177,7 @@ const styles = StyleSheet.create({
     },
     form: {
         width:wp('90%'),
-        gap: hp('5%')
+        gap: hp('4%'),
     },
     buttonText: {
         fontFamily: "Satoshi",

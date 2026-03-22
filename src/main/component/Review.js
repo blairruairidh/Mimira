@@ -2,7 +2,7 @@ import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-nat
 import { View, StyleSheet, Text } from "react-native";
 import gs from "../../util/GlobalStyles";
 
-export default function Review({ review, setUser, setVersion, setBook }) {
+export default function Review({ review, setUser, setVersion, setISBN, setShowNav }) {
     const reviewDate = new Date(review.created_at);
     const currDate = new Date();
 
@@ -30,7 +30,7 @@ export default function Review({ review, setUser, setVersion, setBook }) {
     };
 
     return(
-        <View style={[styles.card,gs.card]}>
+        <View style={[styles.card,gs.input]}>
             <View style={styles.top}>
                 <Text style={[gs.bold, gs.header, styles.header]} onPress={() => handleMentionPress(review.username)} >{review.username}</Text>
                 <Text style={[gs.text, styles.date, styles.text]} >{displayDate}</Text>
@@ -38,7 +38,8 @@ export default function Review({ review, setUser, setVersion, setBook }) {
 
             <Text style={[gs.text, gs.subtitle, styles.text]} onPress={() => {
                 setVersion("Book");
-                setBook(review.isbn);
+                setShowNav(false);
+                setISBN(review.isbn);
             }}>{review.title}</Text>
 
             <Text style={[gs.text, gs.subtitle, styles.text]}>{parseContent(review.content)}</Text>

@@ -1,5 +1,5 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Pressable, TextInput, Alert } from 'react-native';
+import { View, Text, StyleSheet, Pressable, TextInput, Alert, ActivityIndicator } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
@@ -10,8 +10,10 @@ import * as Icon from '../util/Icon';
 export default function Login(props) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const handleLogin = async () => {
+        setLoading(true);
         try {
             /* email or password are empty throw back before touching api */
             if(!email || !password) {
@@ -64,7 +66,9 @@ export default function Login(props) {
                 })
                 .catch(e => {
                     Alert.alert("Error","An error occurred whilst trying to log you in\n" + e);
-                });
+                }).finally( () => {
+                    setLoading(false);
+                })
             }
         }
 
@@ -74,39 +78,48 @@ export default function Login(props) {
     }
 
     return(
-        <View style={[gs.bg, styles.container]}>
-            <View style={styles.backContainer}>
-                <Pressable onPress={() => props.navigate("Splash")}>
-                    <Text style={[gs.header, styles.back]}>
-                        <Icon.Close />
-                    </Text>
-                </Pressable>
-            </View>
-
-            <View style={styles.mainContainer}>
-                <View style={styles.info}>
-                    <Text style={[gs.header, styles.main]}>Login</Text>
-                    <Text style={[gs.subtitle, styles.secondary]}>Continue where you left off...</Text>
-                </View>
-
-                <View style={styles.form}>
-                    <View>
-                        <Text style={[gs.subtitle, styles.formLabel]}>Email</Text>
-                        <TextInput style={[gs.input, gs.header, styles.input]} placeholder="silas.breakdown@mech.com" 
-                        placeholderTextColor="#E6E1D9CC"  keyboardType='email-address' value={email} onChangeText={setEmail}/>
-                    </View>
-
-                    <View>
-                        <Text style={[gs.subtitle, styles.formLabel]}>Password</Text>
-                        <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
-                        placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={password} onChangeText={setPassword}/>
-                    </View>
-
-                    <Pressable style={[gs.accent, styles.button]} onPress={handleLogin}>
-                        <Text style={[gs.header, styles.buttonText]}>Login</Text>
+        <View>
+            {loading === false && (
+            <View style={[gs.bg, styles.container]}>
+                <View style={styles.backContainer}>
+                    <Pressable onPress={() => props.navigate("Splash")}>
+                        <Text style={[gs.header, styles.back]}>
+                            <Icon.Close />
+                        </Text>
                     </Pressable>
                 </View>
-            </View>
+
+                <View style={styles.mainContainer}>
+                    <View style={styles.info}>
+                        <Text style={[gs.header, styles.main]}>Login</Text>
+                        <Text style={[gs.subtitle, styles.secondary]}>Continue where you left off...</Text>
+                    </View>
+
+                    <View style={styles.form}>
+                        <View>
+                            <Text style={[gs.subtitle, styles.formLabel]}>Email</Text>
+                            <TextInput style={[gs.input, gs.header, styles.input]} placeholder="silas.breakdown@mech.com" 
+                            placeholderTextColor="#E6E1D9CC"  keyboardType='email-address' value={email} onChangeText={setEmail}/>
+                        </View>
+
+                        <View>
+                            <Text style={[gs.subtitle, styles.formLabel]}>Password</Text>
+                            <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
+                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={password} onChangeText={setPassword}/>
+                        </View>
+
+                        <Pressable style={[gs.accent, styles.button]} onPress={handleLogin}>
+                            <Text style={[gs.header, styles.buttonText]}>Login</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </View> )}
+
+            {loading && (
+                <View style={styles.loading}>
+                    <ActivityIndicator hidesWhenStopped={true} size="large" color='#FFF' />
+                </View>
+            )}
         </View>
     )
 }
@@ -175,5 +188,14 @@ const styles = StyleSheet.create({
         alignItems: "center",
         flex: 1,
         gap: hp('10%'),
-    }
+    },
+    loading: {
+		position: 'absolute',
+		left: 0,
+		right: 0,
+		top: 0,
+		bottom: 0,
+		alignItems: 'center',
+		justifyContent: 'center'
+	}
 });

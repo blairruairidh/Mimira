@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import CreateReview from "./CreateReview";
 
-
-import BookPage from "../main/BookPage";
+import BookPage from "./BookPage";
 import FilterPage from './component/FilterPage';
+import Scanner from "./Scanner";
 
 export default function Library() {
     const [books, setBooks] = useState([]);
@@ -17,68 +18,34 @@ export default function Library() {
     const [pageType, setPageType] = useState("Library");
     const [displayType, setDisplayType] = useState("Grid");
     const [sortDirection, setSortDirection] = useState("Asc");
+    const [bookPageFlag, setBookPageFlag] = useState(false);
     // Helpers
+    
+    const postBookPageUpdate = (book, status) => {
+        updateStatus(book, status);
 
-    const renderBookPage = () => {
-            if (bookForPage !== null) {
-                return <BookPage book_parameter={bookForPage} setPageType={setPageType} />
-            } 
-        }
+        setBookPageFlag(false);
 
+        updateAsyncLibrary();
+    }
     
 
     const refreshFromAsyncStorage = async () => {
-        const x = [
-            {
-                "isbn": "12-13-3425",
-                "title": "Title",
-                "author": "Some guy",
-                "description": "XXX",
-                "cover_link": "https://www.google.com",
-                "status": "owned",
-                "category": "SOF",
-                "date_published": 1920,
-                "page_count": 0
-            },
-            {
-                "isbn": "34-56-132135",
-                "title": "Title 2",
-                "author": "Some guy 2",
-                "description": "EEE",
-                "cover_link": "https://www.youtube.com",
-                "status": "read",
-                "category": "XXX",
-                "date_published": 1925,
-                "page_count": 4
-            },
-            {
-                "isbn": "9780896083851",
-                "title": "Yearning: race, gender, and cultural politics",
-                "author": "bell hooks",
-                "description": "bell hook's fourth book crosses disciplinary boundaries in major debates on postmodern theory, cultural criticism, and the politics of race and gender. She values postmodernism's insights while warning that the fashionable infatuation with 'discourse' about 'difference' is dangerously detachable from the struggle we must all wage against racism, sexism, and cultural imperialism.",
-                "cover_link": "http://books.google.com/books/content?id=ICmNQgAACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
-                "status": "owned",
-                "category": "Politics",
-                "date_published": 1990,
-                "page_count": 236
-            },
-            {
-                "isbn": "9780141439556",
-                "title": "Wuthering Heights",
-                "author": "Emily Brontë",
-                "description": "Lockwood, the new tenant of Thrushcross Grange, situated on the bleak Yorkshire moors, is forced to seek shelter one night at Wuthering Heights, the home of his landlord. There he discovers the history of the tempestuous events that took place years before. What unfolds is the tale of the intense love between the gypsy foundling Heathcliff and Catherine Earnshaw. Catherine, forced to choose between passionate, tortured Heathcliff and gentle, well-bred Edgar Linton, surrendered to the expectations of her class. As Heathcliff's bitterness and vengeance at his betrayal is visited upon the next generation, their innocent heirs must struggle to escape the legacy of the past.",
-                "cover_link": "http://books.google.com/books/content?id=vQMyEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-                "status": "owned",
-                "category": "literary classic",
-                "date_published": 1847,
-                "page_count": 409
-            },
-        ];
-
-        await AsyncStorage.setItem('books', JSON.stringify(x));
         const stored = await AsyncStorage.getItem('books');
-
         setBooks(JSON.parse(stored));
+    }
+
+    const updateAsyncLibrary = async () => {
+        await AsyncStorage.setItem('books', JSON.stringify(books));
+        /*
+        const stored = await AsyncStorage.getItem('books');
+        let array = (JSON.parse(stored))
+        console.log("4 " + stored)
+        array.forEach(element => {
+            console.log(element.title + " " + element.status);
+        
+        });
+        */
     }
 
     const getBook = (isbn) => {
@@ -140,14 +107,67 @@ export default function Library() {
         refreshFromAsyncStorage();
     }, []);
 
+    const renderLibrary = () => {
+        if(books === null){
+            return (
+                <Text style={[gs.header, gs.text]}>You have no books in your library, scan a book to start.</Text>
+            );
+        }
+        const filteredBooks = sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter);
+        if(filteredBooks.length === 0){
+            return(
+                <Text style={[gs.header, gs.text]}>No books in your library match the filters.</Text>
+            );
+        }
+
+        if(displayType === "Grid"){
+            return (filteredBooks.map((b, i) => {
+                return(
+                    <View key={i} style={[styles.gridItem, gs.card]}>
+                        <Pressable onPress={ () => {
+                            setBookForPage(b);
+                            setPageType("Book");
+                            } }>
+                            <Image style={styles.cover} source={{uri:encodeURI(b.cover_link)}}/>
+                            <View style={styles.gridTextContainer}>
+                                <Text style={[gs.text, gs.header]}>{b.title}</Text>
+                                <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
+                            </View>
+                        </Pressable>
+                    </View>
+                )
+            }))
+        }
+        else if (displayType === "List"){
+            return (filteredBooks.map((b, i) => {
+                return(
+                    <View key={i} style={[styles.listItem, gs.card]}>
+                        <Pressable style={styles.listPressable} onPress={ () => {
+                            setBookForPage(b);
+                            setPageType("Book");
+                            } }>
+                            <Text style={[gs.text, gs.header]}>{b.title}</Text>
+                            <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
+                        </Pressable>
+                    </View>
+                )}))
+        }
+    }
+
     //console.log(bookForPage?.title);
     if (pageType === "Book") {
         return(
             <View>
-                { renderBookPage() }
+                {bookForPage !== null ? <BookPage book={bookForPage} setBook={setBookForPage} setPageType={setPageType} setBookPageFlag={setBookPageFlag} postBookPageUpdate={postBookPageUpdate} /> : console.log("No book to display page for!")}
             </View>
         )
-    } else if (pageType === "Filter"){
+    } else if (pageType === "Create Review") {
+        return (
+            <View>
+                <CreateReview book={bookForPage} setPageType={setPageType}/>
+            </View>
+        )
+    }else if (pageType === "Filter"){
         return(
             <View>
                 <FilterPage filter={currentFilter} setFilters={setCurrentFilter} setPageType={setPageType} setSort={setSort} sort={sortType} sortDirection={sortDirection} setSortDirection={setSortDirection}/>
@@ -156,7 +176,7 @@ export default function Library() {
     } else if (pageType === "Scan"){
         return(
             <View>
-                <Text>Scan Page</Text>
+                <Scanner books={books} setBooks={setBooks} setPageType={setPageType} />
             </View>
         )
     }
@@ -198,50 +218,7 @@ export default function Library() {
                 </View>
 
                 <ScrollView contentContainerStyle={[styles.booksContainer,displayType === "Grid" ? styles.grid : styles.list]}>
-                    {displayType === "Grid" ? sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter).map((b, i) => {
-                        return(
-                            <View key={i} style={[styles.gridItem, gs.card]}>
-                                <Pressable onPress={ () => {
-                                    setBookForPage(b);
-                                    setPageType("Book");
-                                    } }>
-                                    <Image style={styles.cover} source={{uri:encodeURI(b.cover_link)}}/>
-                                    <View style={styles.gridTextContainer}>
-                                        <Text style={[gs.text, gs.header]}>{b.title}</Text>
-                                        <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
-                                    </View>
-                                </Pressable>
-                                
-                                {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.status}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.date_published}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.page_count}</Text> */}
-                            </View>
-                        )
-                    })
-                        
-                    : sortFunction(books).filter((b) => currentFilter === "all" ? true : b.status === currentFilter).map((b, i) => {
-                        return(
-                            <View key={i} style={[styles.listItem, gs.card]}>
-                                <Pressable style={styles.listPressable} onPress={ () => {
-                                    setBookForPage(b);
-                                    setPageType("Book");
-                                    } }>
-                                    <Text style={[gs.text, gs.header]}>{b.title}</Text>
-                                    <Text style={[gs.text, gs.subtitle]}>{b.author}</Text>
-                                </Pressable>
-                                
-                                {/* <Text style={[gs.text, gs.subtitle]}>{b.isbn}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.description}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.cover_link}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.status}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.date_published}</Text>
-                                <Text style={[gs.text, gs.subtitle]}>{b.page_count}</Text> */}
-                            </View>
-                        )})
-                    }
+                    {renderLibrary()}
                 </ScrollView>
                 
                 {/* <Button title="Title" onPress={() => {   //  Add this button to book page

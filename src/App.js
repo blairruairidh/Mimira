@@ -1,15 +1,17 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, Platform } from 'react-native';
 import { useEffect, useState } from 'react';
 import { useFonts } from 'expo-font';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
+
 
 import MainApp from './main/MainApp';
 import Auth from './auth/Auth';
 
 export default function App() {
-    const [loggedIn, setLoggedIn] = useState(true);
+    const [loggedIn, setLoggedIn] = useState(false);
     const [loaded, error] = useFonts({
         'Eunomia-Bold': require('../assets/fonts/Eunomia-Bold.otf'),
         'Satoshi': require('../assets/fonts/Satoshi-Variable.ttf'),
@@ -17,8 +19,6 @@ export default function App() {
     });
 
     const checkLoggedIn = async () => {
-        await AsyncStorage.clear(); // FOR TESTING WE CANNOT CHECK LOGIN/SIGNUP IF WE ARE LOGGED IN ALREADY
-
         const token = await AsyncStorage.getItem("AuthToken");
         const username = await AsyncStorage.getItem("Username");
 
@@ -34,9 +34,15 @@ export default function App() {
                     "token": token
                 })
             })
-            .then(resp => {
+            .then(async resp => {
                 if(resp.ok) {
                     setLoggedIn(true);
+                    const data = await resp.json();
+                    await AsyncStorage.multiSet([
+                        ["AuthToken", data.token],
+                        ["Username", username]
+                    ]);
+                    console.log(await AsyncStorage.getItem("AuthToken"));
                 }
 
                 // Just for testing
@@ -66,13 +72,15 @@ export default function App() {
     }
 
     return(
-        <SafeAreaView style={styles.safe}>
-            {loggedIn ? (
-                <MainApp login={setLoggedIn} />
-                ) : (
-                <Auth login={setLoggedIn} />
-            )}
-        </SafeAreaView>
+        <SafeAreaProvider>
+            <SafeAreaView style={[styles.safe, Platform.OS === "ios" ? styles.ios : styles.android]}>
+                {loggedIn ? (
+                    <MainApp login={setLoggedIn} />
+                    ) : (
+                    <Auth login={setLoggedIn} />
+                )}
+            </SafeAreaView>
+        </SafeAreaProvider>
     );
 }
 
@@ -80,5 +88,11 @@ const styles = StyleSheet.create({
     safe: {
         flex:1,
         backgroundColor: "#14161B",
+    },
+    ios:{
+        paddingTop:hp("0%"),
+    },
+    android: {
+
     }
 })

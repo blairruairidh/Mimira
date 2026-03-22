@@ -1,12 +1,14 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
 import { useEffect, useState, useRef } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import OtherUser from "./testing/OtherUser";
 import gs from "../util/GlobalStyles";
 import ViewBook from "./component/ViewBook";
 import Review from "./component/Review";
 import Search from "./Search";
+import ReviewsForBook from "./ReviewsForBook"
 
 export default function Feed({ setShowNav }) {
     const [posts, setPosts] = useState([]);
@@ -16,7 +18,8 @@ export default function Feed({ setShowNav }) {
     const [searchType, setSearchType] = useState("user");
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
-    const [book, setBook] = useState("");
+    const [ISBN, setISBN] = useState("");
+    const [book, setBook] = useState(null);
     const has_fetched = useRef(false); // Fixes useEffect firing twice, should only be an issue in development
 
     const getPosts = async () => {
@@ -27,12 +30,14 @@ export default function Feed({ setShowNav }) {
 
         const seenPosts = posts.map(p => p.id);
 
+        const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
+
         fetch('https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/reviews/feed',{
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'User': 'Silas',
-                'AuthToken': 'efad92fc-6161-4025-8f99-b414452b888f',
+                'User': user[0][1],
+                'AuthToken': user[1][1],
             },
             body: JSON.stringify({
                 'seen':seenPosts,
@@ -59,8 +64,8 @@ export default function Feed({ setShowNav }) {
             } 
             
             else {
-                console.log(resp.status);
-                console.log(resp);
+                // console.log(resp.status);
+                // console.log(resp);
             }
         })
         .finally(() => {
@@ -100,12 +105,13 @@ export default function Feed({ setShowNav }) {
 
                     <FlatList
                             data={posts}
-                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setBook} />}
+                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
                             keyExtractor={(item) => item.id.toString()}
                             onEndReached={getPosts}
                             onEndReachedThreshold={0.5}
                             contentContainerStyle={styles.feed}
-                            ListFooterComponent={loading && <Text style={[gs.text,gs.header]}>Loading more posts...</Text>}
+                            style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%")}]}
+                            ListFooterComponent={loading && <Text style={[gs.text,gs.header,{textAlign:"center",fontSize:hp("2%")}]}>Loading more posts...</Text>}
                     />
                 </View>
             );
@@ -114,10 +120,13 @@ export default function Feed({ setShowNav }) {
                 return (<OtherUser user={user} />);
 
             case "Search":
-                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setBook={setBook} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} />);
+                    return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setISBN={setISBN} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} setBook={setBook} />);
             
             case "Book":
-                return (<ViewBook book={book} />);
+                return (<ViewBook isbn={ISBN} setISBN={setISBN} setBook={setBook} navigation={setVersion} setShowNav={setShowNav} />);
+
+            case "Reviews":
+                return (<ReviewsForBook book={book} navigation={setVersion} setUser={setUser} nav={setShowNav} setISBN={setISBN} />)
         }
     }
 
