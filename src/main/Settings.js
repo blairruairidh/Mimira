@@ -14,7 +14,7 @@ export default function Settings({ setLoggedIn }) {
                 {
                     text: "Logout",
                     onPress: async () => {
-                        await AsyncStorage.clear(["AuthToken", "Username"]);
+                        await AsyncStorage.clear();
                         setLoggedIn(false);
                     }
                 }
