@@ -1,5 +1,5 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { View, StyleSheet, Pressable, Settings } from "react-native";
+import { View, StyleSheet, Pressable } from "react-native";
 import { useState } from "react";
 
 import gs from '../util/GlobalStyles';
