@@ -30,10 +30,11 @@ export const checkUserReviewExists = async (user, isbn) => {
 export const getReviewsForBookIsbn = async (isbn, limit, seen) => {
 
     if(seen.length == 0) {
-        return await query("SELECT * FROM CS317Review WHERE isbn = ? ORDER BY created_at DESC LIMIT ?", [isbn, limit]);
+
+        return await query("SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id, r.is_mention FROM CS317Review r JOIN CS317Book b ON b.isbn = r.isbn JOIN CS317User u ON u.email = r.email WHERE r.isbn = ? ORDER BY created_at DESC LIMIT ?", [isbn, limit]);
     }
 
-    return await query("SELECT * FROM CS317Review WHERE isbn = ? AND id NOT IN (?) ORDER BY created_at DESC LIMIT ?", [isbn, seen, limit]);
+    return await query("SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id, r.is_mention FROM CS317Review r JOIN CS317Book b ON b.isbn = r.isbn JOIN CS317User u ON u.email = r.email WHERE r.isbn = ? AND r.id NOT IN ? ORDER BY created_at DESC LIMIT ?", [isbn, seen, limit]);
 }
 
 /** Get all reviews posted by a user
@@ -54,10 +55,10 @@ export const getFeedReviews = async (user, limit, seen) => {
     const mention_pattern = `%@[${user}]%`;
 
     if(seen.length == 0) {
-        return await query("SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE r.is_mention = FALSE OR r.content LIKE ? ORDER BY r.created_at DESC LIMIT ?", [mention_pattern, limit]);
+        return await query("SELECT username, title, isbn, content, review, created_at, id FROM (SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id, 1 AS priority FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE r.is_mention = FALSE OR r.content LIKE ? UNION ALL SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id, 2 AS priority FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE NOT (r.is_mention = FALSE OR r.content LIKE ?)) t ORDER BY priority, created_at DESC LIMIT ?", [mention_pattern, mention_pattern, limit]);
     }
 
-    return await query("SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE r.id NOT IN (?) AND (r.is_mention = FALSE OR r.content LIKE ?) ORDER BY r.created_at DESC LIMIT ?", [seen, mention_pattern, limit])
+    return await query("SELECT username, title, isbn, content, review, created_at, id FROM (SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id, 1 AS priority FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE (r.is_mention = FALSE OR r.content LIKE ?) AND r.id NOT IN (?) UNION ALL SELECT u.username, b.title, b.isbn, r.content, r.review, r.created_at, r.id, 2 AS priority FROM CS317Review r JOIN CS317Book b ON r.isbn = b.isbn JOIN CS317User u ON r.email = u.email WHERE NOT (r.is_mention = FALSE OR r.content LIKE ?) AND r.id NOT IN (?)) t ORDER BY priority, created_at DESC LIMIT ?", [mention_pattern, seen, mention_pattern, seen, limit]);
 }
 
 /** Add a review by a user

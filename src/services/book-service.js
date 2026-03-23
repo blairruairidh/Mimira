@@ -2,13 +2,6 @@ import { query } from '../db.js';
 
 // Services
 
-/** Get all books from the database
- * @returns All books in the database
-*/
-export const getAllBooks = async () => {
-    return await query("SELECT * FROM CS317Book");
-}
-
 /** Get all books with a specific isbn
  * @param {string} isbn The books ISBN
  * @returns All books with the given isbn
@@ -49,7 +42,7 @@ export const addBookToDB = async (isbn) => {
         "title": book_info.title,
         "author": book_info.authors.join(", "),
         "description": book_info.description,
-        "cover_link": book_info?.imageLinks?.thumbnail ? book_info?.imageLinks?.thumbnail : "https://www.google.com",
+        "cover_link": book_info?.imageLinks?.thumbnail ? book_info?.imageLinks?.thumbnail : "https://books.google.com/books/content?id=X&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
         "category": book_info.categories.join(", "),
         "date_published": parseInt(book_info.publishedDate),
         "page_count": book_info.pageCount

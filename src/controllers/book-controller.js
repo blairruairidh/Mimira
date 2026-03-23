@@ -1,66 +1,155 @@
-import { query } from '../db.js';
+import * as service from '../services/book-service.js';
+import { validateUserRequest } from '../util/validation.js';
 
-// Services
+// Helpers
 
-/** Get all books from the database
- * @returns All books in the database
+/** Validate an ISBN number
+ * @param {string} isbn The ISBN to validate
+ * @return {boolean} Whether the ISBN is valid
 */
-export const getAllBooks = async () => {
-    return await query("SELECT * FROM CS317Book");
+const isValidISBN = (isbn) => {
+    // Guardrails against completely invalid ISBNs
+    if(!/^\d{10}$/.test(isbn)) return false;
+    if(!/^\d{13}$/.test(isbn)) return false;
+
+    // Filter out dashes
+    isbn = isbn.replace(/[-\s]/g, "");
+
+    // Check for ISBN-10 validity
+    if(isbn.length === 10) {
+        let sum = 0;
+        let mul = isbn.length;
+
+        for(let i = 0; i < isbn.length-1; i++) {
+            sum += Number(isbn[i]) * mul;
+            mul--;
+        }
+
+        return Number(isbn.at(-1)) + (sum % 11) === 11;
+    }
+
+    // Check for ISBN-13 validity
+    else if(isbn.length === 13) {
+        let sum = 0;
+
+        for(let i = 0; i < isbn.length-1; i++) {
+            sum += Number(isbn[i]) * (i % 2 === 0 ? 1 : 3);
+        }
+
+        return (10 - (sum % 10) % 10) === Number(isbn.at(-1));
+    }
+
+    else {
+        return false;
+    }
 }
 
-/** Get all books with a specific isbn
- * @param {string} isbn The books ISBN
- * @returns All books with the given isbn
+/** Convert an ISBN-10 to an ISBN-13 or strip the dashes from an ISBN-13
+ * @param {string} isbn The ISBN to convert
+ * @return {string | null} The converted ISBN or null if the ISBN is invalid
 */
-export const getBookByIsbn = async (isbn) => {
-    return await query("SELECT * FROM CS317Book WHERE isbn = ?", [isbn]);
+const convertISBN = (isbn) => {
+    isbn = isbn.replace(/[-\s]/g, "");
+
+    // Just strip the dashes from a 13
+    if(isbn.length === 13) return isbn;
+
+    // Check for validity first before converting
+    if(isValidISBN(isbn)) {
+
+        // Remove check digit & add prefix
+        isbn = "978" + isbn.substring(0, isbn.length-1);
+        let sum = 0;
+
+        for(let i = 0; i < isbn.length; i++) {
+            sum += Number(isbn[i]) * (i % 2 === 0 ? 1 : 3);
+        }
+
+        return isbn + (10 - (sum % 10) % 10);
+    }
+
+    return null;
 }
 
-/** Query the Books API for book info by ISBN
- * @param {string} isbn The books ISBN
+// Main functions
+
+/** Get all books with a specified isbn
+ * @param req The users request
+ * @param res The response by the server
+ * @example POST /api/books/:isbn
 */
-const queryBookAPIByIsbn = async (isbn) => {
+export const getBookByIsbn = async (req, res) => {
     try {
-        const book_resp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}&key=${process.env.GOOGLE_API}`);
-        return await book_resp.json();
+		const is_valid = await validateUserRequest(req, res);
+
+		if(is_valid) {
+			if(!req?.params?.isbn) {
+				res.status(400).send({
+					status: 400,
+					msg: "Malformed request received, no ISBN"
+				})
+				return;
+			}
+
+            if(!isValidISBN(req.params.isbn)) {
+                res.status(400).send({
+                    status: 400,
+                    msg: "Invalid ISBN detected"
+                });
+
+                return;
+            }
+
+            // Convert ISBN-10 to ISBN-13 or strip dashes from ISBN-13
+            const isbn = convertISBN(req.params.isbn);
+
+            if(isbn === null) {
+                res.status(400).send({
+                    status: 400,
+                    msg: "Could not format ISBN into correct system"
+                });
+
+                return;
+            }
+
+			const payload = await service.getBookByIsbn(isbn);
+
+			// Did not find book ISBN
+			if(payload.length === 0) {
+				const book_info = await service.addBookToDB(isbn);
+
+				if(!book_info) {
+					res.status(404).send({
+						status: 404,
+						isbn: isbn,
+						msg: "Unable to find a book with the designated isbn"
+					});
+
+					return;
+				}
+
+				return res.send({
+					status: 200,
+					isbn: isbn,
+					book: book_info,
+				});
+			}
+
+			else {
+				res.send({
+					status: 200,
+					isbn: isbn,
+					book: payload[0],
+				});
+			}
+		}
     }
 
     catch(err) {
-        return null;
+		res.status(500).send({
+			status: 500,
+			msg: "An internal error occurred whilst querying the database",
+			error: `${err.name} => ${err.message}`
+        });
     }
-}
-
-/** Add a book to the database
- * @param {string} isbn The books ISBN to add
-*/
-export const addBookToDB = async (isbn) => {
-    const book = await queryBookAPIByIsbn(isbn);
-
-    // Failed
-    if(!book) {
-        return null;
-    }
-
-    const book_info = book.items[0].volumeInfo;
-
-    const info = {
-        "isbn": isbn,
-        "title": book_info.title,
-        "author": book_info.authors.join(", "),
-        "description": book_info.description,
-        "cover_link": book_info?.imageLinks?.thumbnail ? book_info?.imageLinks?.thumbnail : "https://books.google.com/books/content?id=X&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-        "category": book_info.categories.join(", "),
-        "date_published": parseInt(book_info.publishedDate),
-        "page_count": book_info.pageCount
-    };
-
-    console.error(JSON.stringify(info));
-
-    await query(
-        "INSERT INTO CS317Book (isbn, title, author, description, cover_link, category, date_published, page_count) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        [isbn, info.title, info.author, info.description, info.cover_link, info.category, info.date_published, info.page_count]
-    );
-
-    return info;
 }

@@ -13,7 +13,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/version/', (_, res) => {
     res.send({
         status: 200,
-        version: "1.2.0"
+        version: "1.1.0"
     });
 });
 

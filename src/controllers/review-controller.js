@@ -14,7 +14,7 @@ const parseMentions = async (content) => {
 	content = content.replace(/@\[(\w+)\]/g, '@$1');
 
 	// Example match: @user (only if exists already in db)
-	const mentioned = /(?:^|\s)@([a-zA-Z0-9_]+)/g;
+	const mentioned = /@([a-zA-Z0-9_.-]+)/g;
 
 	const matches = [...content.matchAll(mentioned)];
 
@@ -26,7 +26,7 @@ const parseMentions = async (content) => {
 
 	await Promise.all(
 		users.map(async (u) => {
-			if(!u.length > 18) {
+			if(u.length <= 18) {
 				existence[u] = await doesUsernameExist(u);
 			}
 		})
@@ -93,8 +93,7 @@ export const getReviews = async (req, res) => {
 /** Get all reviews for a given book ISBN
  * @param req The users request containing the isbn
  * @param res The response to send to the user
- * @example POST /api/reviews/i/:isbn => 20 entries
- * @example POST /api/reviews/i/:isbn?size=15 => 25 entries
+ * @example POST /api/reviews/i/ => 20 entries
 */
 export const getReviewsForBookIsbn = async (req, res) => {
     try {
@@ -124,7 +123,7 @@ export const getReviewsForBookIsbn = async (req, res) => {
 
 			res.send({
 				status: 200,
-				isbn: req.params.isbn,
+				isbn: req.body.isbn,
 				reviews: payload,
 				limit: limit,
 				seen: seen,
@@ -227,7 +226,6 @@ export const makeReviewForUser = async (req, res) => {
 		const is_valid = validateUserRequest(req, res);
 
 		if(is_valid) {
-
 			if(!req?.body?.content || !req?.body?.review || !req?.body?.isbn) {
 				res.status(400).send({
 					status: 400,

@@ -180,15 +180,23 @@ export const loginUserWithAuthToken = async (req, res) => {
 /** Get information about a user
  * @param req The user request
  * @param res The response to send to the user
- * @example POST /api/users/info
+ * @example POST /api/users/info/:user
 */
 export const getUser = async (req, res) => {
     try {
         const is_valid = await validateUserRequest(req, res);
 
         if(is_valid) {
-            const user_info = await service.getUserInfo(req.get("User"));
-            const payload = await getReviewsForUser(req.get("User"));
+            if(!req?.params?.user) {
+                res.status(400).send({
+                    status: 400,
+                    msg: "Malformed request received"
+                });
+                return;
+            }
+
+            const user_info = await service.getUserInfo(req.params.user);
+            const payload = await getReviewsForUser(req.params.user);
 
             return res.send({
                 status: 200,
