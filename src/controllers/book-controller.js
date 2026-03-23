@@ -9,8 +9,7 @@ import { validateUserRequest } from '../util/validation.js';
 */
 const isValidISBN = (isbn) => {
     // Guardrails against completely invalid ISBNs
-    if(!/^\d{10}$/.test(isbn)) return false;
-    if(!/^\d{13}$/.test(isbn)) return false;
+    if(!/^\d{10}$/.test(isbn) && !/^\d{13}$/.test(isbn)) return false;
 
     // Filter out dashes
     isbn = isbn.replace(/[-\s]/g, "");
