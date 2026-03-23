@@ -151,7 +151,7 @@ export const getReviewsForUser = async (req, res) => {
 		const is_valid = validateUserRequest(req, res);
 
 		if(is_valid) {
-			if(!req?.body?.user) {
+			if(!req?.params?.user) {
 				res.status(400).send({
 					status: 400,
 					msg: "Malformed request received"
