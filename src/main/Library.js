@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import CreateReview from "./CreateReview";
 
-import BookPage from "./BookPage";
+import CreateReview from "./subpage/CreateReview";
+import BookPage from "./subpage/BookPage";
 import FilterPage from './component/FilterPage';
-import Scanner from "./Scanner";
+import Scanner from "./subpage/Scanner";
 
 export default function Library() {
     const [books, setBooks] = useState([]);

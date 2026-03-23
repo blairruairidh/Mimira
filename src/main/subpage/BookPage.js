@@ -1,14 +1,12 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {Text, View, Pressable, StyleSheet, ScrollView, Image} from "react-native";
-import { useState, useEffect } from "react";
-import gs from '../util/GlobalStyles';
-import * as Icon from "../util/Icon";
+import { useState } from "react";
+import gs from '../../util/GlobalStyles';
+import * as Icon from "../../util/Icon";
 import { Dropdown } from 'react-native-element-dropdown';
 
 export default function BookPage({book, setBook, setPageType, setBookPageFlag, postBookPageUpdate}) {
     //const [screen, setScreen] = useState(null);
-    const [bookViewPageType, setBookViewPageType] = useState("Book");
     const [status, setStatus] = useState(book.status);
 
     const statusData = [

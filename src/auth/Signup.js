@@ -2,7 +2,7 @@ import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-nat
 import { View, Text, TextInput, Pressable, StyleSheet, Alert, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from 'expo-crypto';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 import gs from '../util/GlobalStyles';
 import * as Icon from '../util/Icon';
@@ -13,6 +13,7 @@ export default function Signup(props) {
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [working, setWorking] = useState(false);
+    const ignoreDismiss = useRef(false);
 
     const handleSignup = async () => {
         setWorking(true);
@@ -86,6 +87,20 @@ export default function Signup(props) {
         }
     }
 
+    const onOuterPress = () => {
+        if(ignoreDismiss.current){
+            ignoreDismiss.current = false;
+            return;
+        }
+        Keyboard.dismiss();
+    }
+
+    const onInnerPress = () => {
+        ignoreDismiss.current = true;
+
+        setTimeout(() => {ignoreDismiss.current = false;},0)
+    }
+
     return(
         <View style={[gs.bg,styles.container]}>
             {working === false && (<View>
@@ -97,7 +112,7 @@ export default function Signup(props) {
                     </Pressable>
                 </View>
 
-            <TouchableWithoutFeedback onPress={Keyboard.dismiss} 
+            <TouchableWithoutFeedback onPress={onOuterPress} 
                                 accessible={false}>
                 <View style={styles.mainContainer}>
                     <View style={styles.info}>
@@ -109,25 +124,25 @@ export default function Signup(props) {
                         <View>
                             <Text style={[gs.subtitle, styles.formLabel]}>Display Name</Text>
                             <TextInput style={[gs.input, gs.header, styles.input]} placeholder="SilasBreakdown" 
-                            placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={username} onChangeText={setUsername} onBlur={Keyboard.dismiss}/>
+                            placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={username} onChangeText={setUsername} onPressIn={onInnerPress}/>
                         </View>
 
                         <View>
                             <Text style={[gs.subtitle,styles.formLabel]}>Email</Text>
                             <TextInput style={[gs.input,gs.header,styles.input]} placeholder="silas.breakdown@mech.com" 
-                            placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={email} onChangeText={setEmail} onBlur={Keyboard.dismiss}/>
+                            placeholderTextColor="#E6E1D9CC" keyboardType='email-address' value={email} onChangeText={setEmail} onPressIn={onInnerPress} />
                         </View>
 
                         <View>
                             <Text style={[gs.subtitle, styles.formLabel]}>Password</Text>
                             <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
-                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={password} onChangeText={setPassword} onBlur={Keyboard.dismiss}/>
+                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={password} onChangeText={setPassword} onPressIn={onInnerPress} />
                         </View>
 
                         <View>
                             <Text style={[gs.subtitle, styles.formLabel]}>Confirm Password</Text>
                             <TextInput style={[gs.input, gs.header, styles.input]} placeholder="••••••••••"
-                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={confirmPassword} onChangeText={setConfirmPassword} onBlur={Keyboard.dismiss}/>
+                            placeholderTextColor="#E6E1D9CC" secureTextEntry={true} autoCapitalize='none' value={confirmPassword} onChangeText={setConfirmPassword} onPressIn={onInnerPress} onSubmitEditing={handleSignup} />
                         </View>
 
                         <Pressable style={[gs.accent, styles.button]} onPress={handleSignup}>

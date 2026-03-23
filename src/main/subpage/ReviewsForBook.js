@@ -1,9 +1,9 @@
-import Review from "./component/Review";
+import Review from "../component/Review";
 import { useState, useEffect, useRef } from "react";
 import { Text, View, FlatList, Pressable, StyleSheet } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import * as Icon from "../util/Icon";
-import gs from "../util/GlobalStyles";
+import * as Icon from "../../util/Icon";
+import gs from "../../util/GlobalStyles";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 
