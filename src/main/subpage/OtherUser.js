@@ -11,6 +11,8 @@ export default function OtherUser({ user, setUser, setVersion, setISBN, setShowN
     const [loading, setLoading] = useState(false);
     const [reviews, setReviews] = useState([]);
 
+    console.log(reviews);
+
     const getReviews = async () => {
         if(loading) return;
         setLoading(true);
