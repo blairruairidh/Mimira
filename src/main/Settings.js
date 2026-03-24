@@ -54,6 +54,8 @@ export default function Settings({ setLoggedIn }) {
         .then(resp => {
             if(!resp.ok){
                 Alert.alert("Error", "Error synching with server please try again.");
+            } else{
+                Alert.alert("Success","Succesfully synced library with server.");
             }
         }).finally(() => {
             setLoading(false);

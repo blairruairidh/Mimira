@@ -11,7 +11,9 @@ export default function OtherUser({ user, setUser, setVersion, setISBN, setShowN
     const [loading, setLoading] = useState(false);
     const [reviews, setReviews] = useState([]);
 
-    console.log(reviews);
+    // TODO: swap to /api/users/info/:user but change api to return current badge as well
+    //       Also need to pull badge in on manual login, hopefully same enpoint as /library/get
+    //       Comrehensive error handling for fetches
 
     const getReviews = async () => {
         if(loading) return;
