@@ -31,7 +31,7 @@ export const addBookToDB = async (isbn) => {
     const book = await queryBookAPIByIsbn(isbn);
 
     // Failed
-    if(!book) {
+    if(!book || book.totalItems == 0) {
         return null;
     }
 
