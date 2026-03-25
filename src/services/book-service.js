@@ -30,6 +30,8 @@ const queryBookAPIByIsbn = async (isbn) => {
 export const addBookToDB = async (isbn) => {
     const book = await queryBookAPIByIsbn(isbn);
 
+    console.error(JSON.stringify(book));
+
     // Failed
     if(!book || book.totalItems == 0) {
         return null;
@@ -37,13 +39,27 @@ export const addBookToDB = async (isbn) => {
 
     const book_info = book.items[0].volumeInfo;
 
+    let description;
+
+    if(book_info.description) {
+        description = book_info.description;
+    }
+
+    else if(book.searchInfo?.textSnippet) {
+        description = book.searchInfo.textSnippet;
+    }
+
+    else {
+        description = "None";
+    }
+
     const info = {
         "isbn": isbn,
         "title": book_info.title,
-        "author": book_info.authors.join(", "),
-        "description": book_info.description,
-        "cover_link": book_info?.imageLinks?.thumbnail ? book_info?.imageLinks?.thumbnail : "https://books.google.com/books/content?id=X&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
-        "category": book_info.categories.join(", "),
+        "author": book_info.authors ? book_info.authors.join(", ") : "None",
+        "description": description,
+        "cover_link": book_info.imageLinks?.thumbnail ? book_info?.imageLinks?.thumbnail : "https://books.google.com/books/content?id=X&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+        "category": book_info.categories ? book_info.categories.join(", ") : "None",
         "date_published": parseInt(book_info.publishedDate),
         "page_count": book_info.pageCount
     };

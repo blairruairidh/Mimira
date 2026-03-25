@@ -42,7 +42,7 @@ export const getReviewsForBookIsbn = async (isbn, limit, seen) => {
  * @returns An object containing all matching queries
 */
 export const getReviewsForUser = async (user) => {
-    return await query("SELECT u.username, b.title, r.isbn, r.content, r.review, r.created_at FROM CS317Review r JOIN CS317User u ON r.email = u.email JOIN CS317Book b ON b.isbn = r.isbn AND u.username = ? ORDER BY created_at DESC", [user]);
+    return await query("SELECT u.username, b.title, r.isbn, r.content, r.review, r.created_at, r.id FROM CS317Review r JOIN CS317User u ON r.email = u.email JOIN CS317Book b ON b.isbn = r.isbn AND u.username = ? ORDER BY created_at DESC", [user]);
 }
 
 /** Get a set of feed reviews
