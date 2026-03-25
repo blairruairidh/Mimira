@@ -51,7 +51,7 @@ export default function OtherUser({ user, setUser, setVersion, setISBN, setShowN
         <View>
             <Pressable style={styles.icon} onPress={() => {
                     setShowNav(true);
-                    setVersion("Feed");
+                    setVersion("Search");
                     }} >
                     <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
                 </Pressable>

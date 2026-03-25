@@ -98,7 +98,7 @@ export default function User(){
                             <Text style={[gs.text,gs.subtitle,styles.infoText]}>{library.filter(b => b.status === "to read").length} to read</Text>
                             <Text style={[gs.text,gs.subtitle,styles.infoText]}>{library.filter(b => b.status === "reading").length} reading</Text>
                             <Text style={[gs.text,gs.subtitle,styles.infoText]}>{library.filter(b => b.status === "read").length}  read</Text>
-                            <Text style={[gs.text,gs.subtitle,styles.infoText]}>{library.filter(b => b.status === "read").reduce( (t,b) => t + b.page_count,0 )}  pages read</Text>
+                            <Text style={[gs.text,gs.subtitle,styles.infoText]}>{library.filter(b => b.status === "read").reduce( (t,b) => t + b.page_count,0 )} pages read</Text>
                         </View>
                         <View style={{alignItems:"center"}}>
                             <Text style={[gs.text,gs.header,styles.username]}>Edit Badge:</Text>
