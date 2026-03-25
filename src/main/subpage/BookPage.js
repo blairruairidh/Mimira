@@ -18,7 +18,7 @@ export default function BookPage({book, setBook, setPageType, setBookPageFlag, p
 
     
     return (
-        <ScrollView contentContainerStyle={styles.container}>
+        <ScrollView contentContainerStyle={styles.container} style={{height:hp("80%")}}>
             <Pressable style={styles.icon} onPress={() => {postBookPageUpdate(book, status); setPageType("Library");}} >
                 <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
             </Pressable>
@@ -87,10 +87,10 @@ const styles = StyleSheet.create({
         borderRadius: hp("2%"),
     },
     container: {
-        maxHeight:hp('83%'),
-        //justifyContent: "flex-start",
+        flexDirection:"column",
+        gap:hp("1%"),
         padding:wp("2%"),
-        gap:hp("2%"),
+        // height:hp("80%"),
     },
     content: {
         flexGrow: 1,
@@ -116,5 +116,6 @@ const styles = StyleSheet.create({
     apply:{
         padding:wp("2%"),
         borderRadius:hp("1%"),
+        flexWrap:"wrap",
     },
 });

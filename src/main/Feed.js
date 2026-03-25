@@ -173,6 +173,7 @@ const styles = StyleSheet.create({
     search: {
         width: wp("60%"),
         borderRadius: hp("1%"),
+        height:hp("4%"),
     },
     toggleButton: {
         padding: wp("2%"),

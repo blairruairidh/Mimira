@@ -41,9 +41,9 @@ export default function Login(props) {
                             ["Username", data.user]
                         ]);
 
-                        const res = await syncLibrary();
+                        await syncLibrary();
 
-                        if(res) props.login(true);
+                        props.login(true);
                     }
 
                     else {
@@ -94,10 +94,8 @@ export default function Login(props) {
                 const data = await resp.json();
                 const books = data.library.map(({ stat, ...rest }) =>  stat === undefined ? rest : { status: stat, ...rest });
                 await AsyncStorage.setItem('books', JSON.stringify(books));
-                return true;
             } else{
                 Alert.alert("Error","Error while pulling information from server, try logging in again later");
-                return false;
             }
         })
     }

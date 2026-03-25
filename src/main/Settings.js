@@ -102,5 +102,7 @@ const styles = StyleSheet.create({
     },
     logoutText: {
         color: "#e6e1d9cc",
+        fontSize:hp("3%"),
+        textAlign:"center",
     },
 });
