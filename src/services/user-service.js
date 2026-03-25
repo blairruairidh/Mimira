@@ -110,12 +110,20 @@ export const manualUserLogin = async (email) => {
 }
 
 /** Get information about a user with a given username
- * @param {string} user The username to get info abour
+ * @param {string} user The username to get info about
  * @return The information about the user
 */
 export const getUserInfo = async (user) => {
     const out = await query("SELECT username, badge_id FROM CS317User WHERE username = ?", [user]);
     return out;
+}
+
+/** Get a users current badge ID
+ * @param {string} user The username to get the badge for
+ * @return The badge ID for this user
+*/
+export const getUserBadgeID = async (user) => {
+    return await query("SELECT badge_id FROM CS317User WHERE username = ?", [user]);
 }
 
 /** Set the users badge ID

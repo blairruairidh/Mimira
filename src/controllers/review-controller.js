@@ -1,5 +1,5 @@
 import * as service from '../services/review-service.js';
-import { doesUsernameExist } from '../services/user-service.js';
+import { doesUsernameExist, getUserBadgeID } from '../services/user-service.js';
 import { validateUserRequest } from '../util/validation.js';
 
 // Helpers
@@ -160,10 +160,12 @@ export const getReviewsForUser = async (req, res) => {
 			}
 
 			const payload = await service.getReviewsForUser(req.params.user);
+			const badge = await getUserBadgeID(req.params.user);
 
 			res.send({
 				status: 200,
 				user: req.params.user,
+				badge_id: badge[0].badge_id,
 				reviews: payload,
 				count: payload.length
 			});
