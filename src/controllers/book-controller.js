@@ -20,7 +20,6 @@ const isValidISBN = (isbn) => {
 
         for(let i = 0; i < 9; i++) {
             sum += Number(isbn[i]) * (10 - i);
-            mul--;
         }
 
         const check = isbn[9] === 'X' ? 10 : Number(isbn[9]);
