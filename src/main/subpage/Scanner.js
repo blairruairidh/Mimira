@@ -59,7 +59,8 @@ function Scanner({books, setBooks, setPageType}) {
             }
             
             else {
-                Alert.alert("Error", resp.message);
+                const msg = await resp.json();
+                Alert.alert("Error", msg.msg);
                 console.log(resp.status);
                 console.log(resp);
             }
