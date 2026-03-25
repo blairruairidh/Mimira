@@ -47,7 +47,7 @@ export default function Search({ type, query, navigation, setUser, setISBN, setT
             );
         }
         
-        if(results.length === 0){
+        if(results != null && results.length === 0){
             return(
                 <Text style={[gs.text,gs.header,styles.error]}>No results for your search.</Text>
             );

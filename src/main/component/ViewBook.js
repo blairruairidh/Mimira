@@ -44,7 +44,7 @@ export default function ViewBook({isbn, setISBN, setBook, navigation, setShowNav
                 <Pressable style={styles.icon} onPress={() => {
                     setShowNav(true);
                     setLocalBook("");
-                    navigation("Search");
+                    navigation("Feed");
                     }} >
                     <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
                 </Pressable>
