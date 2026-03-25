@@ -89,7 +89,7 @@ export default function OtherUser({ user, setUser, setVersion, setISBN, setShowN
                             <FlatList
                                     data={reviews}
                                     renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
-                                    keyExtractor={(item) => item.review.toString()}
+                                    keyExtractor={(item) => item.id.toString()}
                                     contentContainerStyle={styles.feed}
                                     style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%"), maxHeight: hp("60%"), width:wp("80%")}]}
                                     ListFooterComponent={<Text style={[gs.text,gs.header,{textAlign:"center",fontSize:hp("2%")}]}>No more posts found</Text>}

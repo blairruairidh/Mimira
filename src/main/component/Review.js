@@ -41,6 +41,7 @@ export default function Review({ review, setUser, setVersion, setISBN, setShowNa
                 setShowNav(false);
                 setISBN(review.isbn);
             }}>{review.title}</Text>
+            <Text style={[gs.text, gs.subtitle, styles.text]}>{review.review}</Text> 
 
             <Text style={[gs.text, gs.subtitle, styles.text]}>{parseContent(review.content)}</Text>
         </View>

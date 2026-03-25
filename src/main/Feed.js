@@ -104,7 +104,7 @@ export default function Feed({ setShowNav }) {
         switch(version) {
             case "Feed":
                 return(
-                <TouchableWithoutFeedback onPress={onOuterPress} accessible={false} style={{height:"100%", flex:1}}>
+                <TouchableWithoutFeedback accessible={false} style={{height:"100%", flex:1}}>
                     <View>
                         <View style={styles.searchBar}>
                             <TextInput style={[styles.search, gs.card, gs.header, {fontSize:hp("2%")}]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} autoCapitalize='none' onPressIn={onInnerPress} allowFontScaling={false} />
@@ -127,7 +127,7 @@ export default function Feed({ setShowNav }) {
                                 onEndReached={getPosts}
                                 onEndReachedThreshold={0.5}
                                 contentContainerStyle={styles.feed}
-                                style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%")}]}
+                                style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%"), height:hp("70%")}]}
                                 ListFooterComponent={loading && <Text style={[gs.text,gs.header,{textAlign:"center",fontSize:hp("2%")}]}>Loading more posts...</Text>}
                         />
                     </View>
