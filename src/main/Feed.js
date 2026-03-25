@@ -107,7 +107,7 @@ export default function Feed({ setShowNav }) {
                 <TouchableWithoutFeedback onPress={onOuterPress} accessible={false} style={{height:"100%", flex:1}}>
                     <View>
                         <View style={styles.searchBar}>
-                            <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} autoCapitalize='none' onPressIn={onInnerPress} />
+                            <TextInput style={[styles.search, gs.card, gs.header, {fontSize:hp("2%")}]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} autoCapitalize='none' onPressIn={onInnerPress} allowFontScaling={false} />
 
                             <View style={styles.toggles}>
                                 <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >

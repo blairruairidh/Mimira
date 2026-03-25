@@ -46,7 +46,7 @@ export default function User(){
         setUsername(user[0][1]);
         const books = await AsyncStorage.getItem("books");
         setBadge(user[2][1]);
-        setLibrary(JSON.parse(books));
+        setLibrary(books != null ? JSON.parse(books) : []);
         setLoading(false);
 
     }

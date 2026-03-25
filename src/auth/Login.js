@@ -94,7 +94,7 @@ export default function Login(props) {
                 const data = await resp.json();
                 const badge = data.badge_id !== null ? parseInt(data.badge_id) : 0;
                 const books = data.library.map(({ stat, ...rest }) =>  stat === undefined ? rest : { status: stat, ...rest });
-                await AsyncStorage.setItem('books', JSON.stringify(books));
+                await AsyncStorage.setItem('books', books!== null ? JSON.stringify(books) : JSON.stringify([]));
                 await AsyncStorage.setItem('Badge', JSON.stringify(badge));
             } else{
                 Alert.alert("Error","Error while pulling information from server, try logging in again later");
