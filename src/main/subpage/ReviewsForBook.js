@@ -7,7 +7,7 @@ import gs from "../../util/GlobalStyles";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 
-export default function ReviewsForBook({book, setBook, navigation, setUser, nav, setVersion}) {
+export default function ReviewsForBook({book, setISBN, navigation, setUser, nav}) {
     // Get reviews for book
     // display them 
     const [posts, setPosts] = useState([]);
@@ -96,7 +96,7 @@ export default function ReviewsForBook({book, setBook, navigation, setUser, nav,
             <Text style={[gs.text,gs.header,{fontSize:hp("3%"), marginLeft:wp("2%")}]}>Reviews:</Text>
             <FlatList
                     data={posts}
-                    renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setBook={setBook} setShowNav={nav} />}
+                    renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={navigation} setISBN={setISBN} setShowNav={nav} />}
                     keyExtractor={(item) => item.id.toString()}
                     onEndReached={getPosts}
                     onEndReachedThreshold={0.5}
