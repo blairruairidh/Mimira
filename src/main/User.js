@@ -29,7 +29,7 @@ export default function User(){
         {id:4, required:50, label:'Badge 4', image:Badge4},
         {id:5, required:250, label:'Badge 5', image:Badge5},
         {id:6, required:600, label:'Badge 6', image:Badge6},
-    ]
+    ];
 
     const read = library !== null ? library.filter(b => b.status === "read").length : 0;
 
@@ -72,7 +72,7 @@ export default function User(){
         }).then( async resp => {
             if(resp.ok){
                 await AsyncStorage.setItem('Badge',JSON.stringify(item.value));
-                setBadge(item.value);
+                setBadge(parseInt(item.value));
             } else{
                 console.log(resp);
             }
