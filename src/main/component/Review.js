@@ -36,12 +36,14 @@ export default function Review({ review, setUser, setVersion, setISBN, setShowNa
                 <Text style={[gs.text, styles.date, styles.text]} >{displayDate}</Text>
             </View>
 
-            <Text style={[gs.text, gs.subtitle, styles.text]} onPress={() => {
-                setVersion("Book");
-                setShowNav(false);
-                setISBN(review.isbn);
-            }}>{review.title}</Text>
-            <Text style={[gs.text, gs.subtitle, styles.text]}>{review.review}</Text> 
+            <View style={{flexDirection:"row",flexWrap:"wrap",justifyContent:"space-between"}}>
+                <Text style={[gs.text, gs.subtitle, styles.text]} onPress={() => {
+                    setVersion("Book");
+                    setShowNav(false);
+                    setISBN(review.isbn);
+                }}>{review.title}</Text>
+                <Text style={[gs.text, gs.subtitle, styles.text]}>{review.review}/5</Text> 
+            </View>
 
             <Text style={[gs.text, gs.subtitle, styles.text]}>{parseContent(review.content)}</Text>
         </View>
