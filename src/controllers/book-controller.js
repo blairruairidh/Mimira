@@ -8,23 +8,24 @@ import { validateUserRequest } from '../util/validation.js';
  * @return {boolean} Whether the ISBN is valid
 */
 const isValidISBN = (isbn) => {
-    // Guardrails against completely invalid ISBNs
-    if(!/^\d{10}$/.test(isbn) && !/^\d{13}$/.test(isbn)) return false;
-
     // Filter out dashes
     isbn = isbn.replace(/[-\s]/g, "");
+
+    // Guardrails against completely invalid ISBNs
+    if(!/^\d{9}[\dX]$/.test(isbn) && !/^97[89]\d{10}$/.test(isbn)) return false;
 
     // Check for ISBN-10 validity
     if(isbn.length === 10) {
         let sum = 0;
-        let mul = isbn.length;
 
-        for(let i = 0; i < isbn.length-1; i++) {
-            sum += Number(isbn[i]) * mul;
+        for(let i = 0; i < 9; i++) {
+            sum += Number(isbn[i]) * (10 - i);
             mul--;
         }
 
-        return Number(isbn.at(-1)) + (sum % 11) === 11;
+        const check = isbn[9] === 'X' ? 10 : Number(isbn[9]);
+
+        return (sum + check) % 11 === 0;
     }
 
     // Check for ISBN-13 validity
@@ -35,7 +36,7 @@ const isValidISBN = (isbn) => {
             sum += Number(isbn[i]) * (i % 2 === 0 ? 1 : 3);
         }
 
-        return (10 - (sum % 10) % 10) === Number(isbn.at(-1));
+        return ((10 - (sum % 10)) % 10) === Number(isbn.at(-1));
     }
 
     else {
@@ -64,7 +65,7 @@ const convertISBN = (isbn) => {
             sum += Number(isbn[i]) * (i % 2 === 0 ? 1 : 3);
         }
 
-        return isbn + (10 - (sum % 10) % 10);
+        return isbn + ((10 - (sum % 10)) % 10);
     }
 
     return null;
