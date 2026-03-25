@@ -80,7 +80,7 @@ export default function OtherUser({ user, setUser, setVersion, setISBN, setShowN
                     <View style={{gap:hp("1%")}}>
                         <View style={{flexDirection:"row",gap:wp("2%"), alignItems:"center", justifyContent:"center"}}>
                             <Text style={[gs.text,gs.header,styles.username]}>{user}</Text>
-                            <Image style={{height:hp("10%"),width:wp("10%")}} resizeMode="contain" source={badge !== null && badge > 0 ? badges.filter(b => parseInt(b.id) === parseInt(badge))[0].image : null} />
+                            {badge !== null && badge !== 0 && (<Image style={{height:hp("10%"),width:wp("10%")}} resizeMode="contain" source={badge !== null && badge > 0 ? badges.filter(b => parseInt(b.id) === parseInt(badge))[0].image : null} />)}
                         </View>
 
                         <View>
