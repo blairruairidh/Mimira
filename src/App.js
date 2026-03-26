@@ -42,7 +42,6 @@ export default function App() {
                         ["AuthToken", data.token],
                         ["Username", username]
                     ]);
-                    console.log(await AsyncStorage.getItem("AuthToken"));
                 }
 
                 // Just for testing

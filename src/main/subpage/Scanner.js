@@ -1,18 +1,16 @@
-import { StyleSheet, View, Text, Button, Alert, ScrollView, Pressable } from 'react-native';
+import { StyleSheet, View, Text, Alert, Pressable } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect, useRef } from 'react';
 import { Camera, CameraView } from 'expo-camera';
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import gs from '../util/GlobalStyles';
-import * as Icon from "../util/Icon";
+import gs from '../../util/GlobalStyles';
+import * as Icon from "../../util/Icon";
 
 
 function Scanner({books, setBooks, setPageType}) {
     const [hasPermission, setHasPermission] = useState(null);
     const [scanned, setScanned] = useState(false);
     const scanRef = useRef(false);
-    const [book, setBook] = useState(null);
-    const [temp, setTemp] = useState(0);
 
     useEffect(() => {
         const getCameraPermissions = async () => {
@@ -36,6 +34,7 @@ function Scanner({books, setBooks, setPageType}) {
             setPageType("Library");
             return;
         }
+
         const user = await AsyncStorage.multiGet(["Username","AuthToken"]);
         fetch(`https://devweb2025.cis.strath.ac.uk/cgb23164-nodejs/api/books/${data}`,{
             method: 'POST',
@@ -60,9 +59,8 @@ function Scanner({books, setBooks, setPageType}) {
             }
             
             else {
-                Alert.alert("Error", resp.message);
-                console.log(resp.status);
-                console.log(resp);
+                const msg = await resp.json();
+                Alert.alert("Error", msg.msg);
             }
         }) 
         .finally(() => {
@@ -101,7 +99,7 @@ function Scanner({books, setBooks, setPageType}) {
                     </View> )}
 
                 {scanned === true && (
-                    <Text>Processing your scanned book please wait.</Text>
+                    <Text style={[gs.text, gs.header]}>Processing your scanned book please wait.</Text>
                 )}
                 <Text style={[ gs.text, gs.header]}>Scan the barcode on the back of your book</Text>
             </View>

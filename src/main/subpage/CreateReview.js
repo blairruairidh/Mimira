@@ -1,9 +1,9 @@
-import {Text, View, Pressable, StyleSheet, ScrollView, Image, TextInput, Alert} from "react-native";
+import {Text, View, Pressable, StyleSheet, ScrollView, Image, TextInput, Alert, Keyboard, TouchableWithoutFeedback} from "react-native";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import gs from '../util/GlobalStyles';
-import * as Icon from "../util/Icon";
-import { useState } from "react";
+import gs from '../../util/GlobalStyles';
+import * as Icon from "../../util/Icon";
+import { useState, useRef } from "react";
 
 export default function CreateReview({book, setPageType}) {
     const [numberRating, setNumberRating] = useState("");
@@ -44,34 +44,52 @@ export default function CreateReview({book, setPageType}) {
         }
     }
 
+    const ignoreDismiss = useRef(false);
+    
+    const onOuterPress = () => {
+        if(ignoreDismiss.current){
+            ignoreDismiss.current = false;
+            return;
+        }
+        Keyboard.dismiss();
+    }
+
+    const onInnerPress = () => {
+        ignoreDismiss.current = true;
+
+        setTimeout(() => {ignoreDismiss.current = false;},0)
+    }
+
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-            <Pressable style={styles.icon} onPress={() => { setPageType("Book");}} >
-                <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
-            </Pressable>
-            <View style={styles.bookInfo}>
-                <Image style={styles.cover} source={{uri:encodeURI(book.cover_link)}}/>
-                <View style={styles.bookInfoText}>
-                    <Text style={[gs.text, gs.header]}>{book.title}</Text>
-                    <Text style={[gs.text, gs.subtitle]}>{book.author}</Text>
+        <TouchableWithoutFeedback onPress={onOuterPress} accessible={false} >
+            <ScrollView contentContainerStyle={styles.container}>
+                <Pressable style={styles.icon} onPress={() => { setPageType("Book");}} >
+                    <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
+                </Pressable>
+                <View style={styles.bookInfo}>
+                    <Image style={styles.cover} source={{uri:encodeURI(book.cover_link)}}/>
+                    <View style={styles.bookInfoText}>
+                        <Text style={[gs.text, gs.header]}>{book.title}</Text>
+                        <Text style={[gs.text, gs.subtitle]}>{book.author}</Text>
+                    </View>
                 </View>
-            </View>
-            <View style={styles.form}>
-                <TextInput style={[styles.reviewInput, gs.card, gs.header]} placeholder="Rate your experience out of 5..." placeholderTextColor={"#e6e1d9cc"} value={numberRating} onChangeText={checkNumberRating} autoCapitalize='none' keyboardType="numeric" />
-                <TextInput style={[styles.reviewInput, gs.card, gs.header, {maxHeight:hp('60%')}]} placeholder="Write your review here..." placeholderTextColor={"#e6e1d9cc"} value={reviewText} onChangeText={setReviewText} multiline={true} />
-                
-                <View style={styles.controlButton}>
-                    <Pressable style={styles.submitButton} onPress={() => {
-                        submitReview();
+                <View style={styles.form}>
+                    <TextInput style={[styles.reviewInput, gs.card, gs.header]} placeholder="Rate your experience out of 5..." placeholderTextColor={"#e6e1d9cc"} value={numberRating} onChangeText={checkNumberRating} autoCapitalize='none' keyboardType="numeric" onPressIn={onInnerPress} />
+                    <TextInput style={[styles.reviewInput, gs.card, gs.header, {maxHeight:hp('60%')}]} placeholder="Write your review here..." placeholderTextColor={"#e6e1d9cc"} value={reviewText} onChangeText={setReviewText} multiline={true} onPressIn={onInnerPress} />
                     
-                    }}>
-                        <Text style={[gs.header, gs.accent,styles.apply]}>
-                            Submit
-                        </Text>
-                    </Pressable>
+                    <View style={styles.controlButton}>
+                        <Pressable style={styles.submitButton} onPress={() => {
+                            submitReview();
+                        
+                        }}>
+                            <Text style={[gs.header, gs.accent,styles.apply]}>
+                                Submit
+                            </Text>
+                        </Pressable>
+                    </View>
                 </View>
-            </View>
-        </ScrollView>
+            </ScrollView>
+        </TouchableWithoutFeedback>
     )
 }
 

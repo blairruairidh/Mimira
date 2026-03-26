@@ -17,6 +17,7 @@ export default function FilterPage({filter, setFilters, setSort, sort, setPageTy
     const statusData = [
         {label:"All", value:"all"},
         {label:"Owned", value:"owned"},
+        {label:"To Read", value:"to read"},
         {label:"Reading", value:"reading"},
         {label:"Read", value:"read"}
     ]
@@ -113,11 +114,12 @@ const styles = StyleSheet.create({
     container:{
         padding:wp("2%"),
         gap:hp("2%"),
+        flexWrap:"wrap"
     },
     dropdown:{
         height:hp("4%"),
         borderRadius:hp("1%"),
-        width:wp("50%"),
+        width:wp("40%"),
         padding:wp("2%"),
     },
     dropdownContainer:{

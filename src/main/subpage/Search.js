@@ -1,10 +1,10 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { StyleSheet, Text, View, Pressable, TextInput } from "react-native";
-import { useEffect, useState } from "react";
+import { StyleSheet, Text, View, Pressable, TextInput, Keyboard, TouchableWithoutFeedback } from "react-native";
+import { useEffect, useState, useRef } from "react";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import * as Icon from '../util/Icon';
-import gs from '../util/GlobalStyles';
+import * as Icon from '../../util/Icon';
+import gs from '../../util/GlobalStyles';
 
 export default function Search({ type, query, navigation, setUser, setISBN, setType, setQuery, nav }) {
     const [results, setResults] = useState([]);
@@ -47,7 +47,7 @@ export default function Search({ type, query, navigation, setUser, setISBN, setT
             );
         }
         
-        if(results.length === 0){
+        if(results != null && results.length === 0){
             return(
                 <Text style={[gs.text,gs.header,styles.error]}>No results for your search.</Text>
             );
@@ -83,42 +83,60 @@ export default function Search({ type, query, navigation, setUser, setISBN, setT
             );
         }
     }
+
+    const ignoreDismiss = useRef(false);
+    
+    const onOuterPress = () => {
+        if(ignoreDismiss.current){
+            ignoreDismiss.current = false;
+            return;
+        }
+        Keyboard.dismiss();
+    }
+
+    const onInnerPress = () => {
+        ignoreDismiss.current = true;
+
+        setTimeout(() => {ignoreDismiss.current = false;},0)
+    }
     
     return(
-        <View>
-            <View style={styles.backContainer}>
-                <Pressable onPress={() => {
-                    nav(true);
-                    setQuery("");
-                    setType("user");
-                    navigation("Feed");
-                    }}>
-                    <Text style={[gs.header, styles.back]}>
-                        <Icon.Close />
-                    </Text>
-                </Pressable>
+        <TouchableWithoutFeedback onPress={onOuterPress} accessible={false} >
+            <View>
+                    <View style={styles.backContainer}>
+                        <Pressable onPress={() => {
+                            nav(true);
+                            setQuery("");
+                            setType("user");
+                            navigation("Feed");
+                            }}>
+                            <Text style={[gs.header, styles.back]}>
+                                <Icon.Close />
+                            </Text>
+                        </Pressable>
+                    </View>
+
+                    <View style={styles.searchBar}> 
+                        <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={query} onChangeText={setQuery} onSubmitEditing={search} autoCapitalize='none' onPressIn={onInnerPress} />
+
+                        <View style={styles.toggles}>
+                            <Pressable onPress={() => setType("user")} style={[styles.toggleButton, type === "user" ? styles.activeToggle : gs.card]} >
+                                <Text style={gs.header}>Users</Text>
+                            </Pressable>
+
+                            <Pressable onPress={() => setType("book")} style={[styles.toggleButton, type === "book" ? styles.activeToggle : gs.card]}>
+                                <Text style={gs.header}>Books</Text>
+                            </Pressable>
+                        </View>
+                    </View>
+
+                    <Text style={[gs.header,gs.text,styles.header]}>Results:</Text>
+                    
+                    <View style={styles.resultsContainer}>
+                        {renderResults()}
+                    </View>
             </View>
-
-            <View style={styles.searchBar}> 
-                <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={query} onChangeText={setQuery} onSubmitEditing={search} autoCapitalize='none' />
-
-                <View style={styles.toggles}>
-                    <Pressable onPress={() => setType("user")} style={[styles.toggleButton, type === "user" ? styles.activeToggle : gs.card]} >
-                        <Text style={gs.header}>Users</Text>
-                    </Pressable>
-
-                    <Pressable onPress={() => setType("book")} style={[styles.toggleButton, type === "book" ? styles.activeToggle : gs.card]}>
-                        <Text style={gs.header}>Books</Text>
-                    </Pressable>
-                </View>
-            </View>
-
-            <Text style={[gs.header,gs.text,styles.header]}>Results:</Text>
-            
-            <View style={styles.resultsContainer}>
-                {renderResults()}
-            </View>
-        </View>
+        </TouchableWithoutFeedback>
     )
 }
 
@@ -165,6 +183,7 @@ const styles = StyleSheet.create({
     search: {
         width: wp("60%"),
         borderRadius: hp("1%"),
+        height:hp("4%"),
     },
     toggleButton: {
         padding: wp("2%"),

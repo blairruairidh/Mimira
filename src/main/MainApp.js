@@ -8,6 +8,7 @@ import Library from "./Library";
 import Feed from './Feed';
 import Map from './Map';
 import Settings from './Settings';
+import User from './User';
 
 
 export default function MainApp({ login }) {
@@ -23,10 +24,13 @@ export default function MainApp({ login }) {
                 return (<Feed setShowNav={setShowNav} />);
 
             case "Library":
-                return (<Library />);
+                return (<Library setShowNav={setShowNav} />);
             
             case "Settings":
                 return (<Settings setLoggedIn={login} />);
+            
+            case "User":
+                return (<User />);
         }
     }
 

@@ -4,13 +4,13 @@ import { useState, useEffect } from "react";
 import gs from '../util/GlobalStyles';
 import * as Icon from "../util/Icon";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import CreateReview from "./CreateReview";
 
-import BookPage from "./BookPage";
+import CreateReview from "./subpage/CreateReview";
+import BookPage from "./subpage/BookPage";
 import FilterPage from './component/FilterPage';
-import Scanner from "./Scanner";
+import Scanner from "./subpage/Scanner";
 
-export default function Library() {
+export default function Library({setShowNav}) {
     const [books, setBooks] = useState([]);
     const [currentFilter, setCurrentFilter] = useState("all");
     const [sortType, setSort] = useState("Default");
@@ -158,7 +158,7 @@ export default function Library() {
     if (pageType === "Book") {
         return(
             <View>
-                {bookForPage !== null ? <BookPage book={bookForPage} setBook={setBookForPage} setPageType={setPageType} setBookPageFlag={setBookPageFlag} postBookPageUpdate={postBookPageUpdate} /> : console.log("No book to display page for!")}
+                {bookForPage !== null ? <BookPage pageType={pageType} book={bookForPage} setBook={setBookForPage} setShowNav={setShowNav} setPageType={setPageType} setBookPageFlag={setBookPageFlag} postBookPageUpdate={postBookPageUpdate} /> : console.log("No book to display page for!")}
             </View>
         )
     } else if (pageType === "Create Review") {

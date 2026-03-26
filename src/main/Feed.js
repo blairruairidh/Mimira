@@ -1,14 +1,14 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { View, StyleSheet, FlatList, TextInput, Pressable, Text } from "react-native";
+import { View, StyleSheet, FlatList, TextInput, Pressable, Text, Keyboard, TouchableWithoutFeedback } from "react-native";
 import { useEffect, useState, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import OtherUser from "./testing/OtherUser";
+import OtherUser from "./subpage/OtherUser";
 import gs from "../util/GlobalStyles";
 import ViewBook from "./component/ViewBook";
 import Review from "./component/Review";
-import Search from "./Search";
-import ReviewsForBook from "./ReviewsForBook"
+import Search from "./subpage/Search";
+import ReviewsForBook from "./subpage/ReviewsForBook"
 
 export default function Feed({ setShowNav }) {
     const [posts, setPosts] = useState([]);
@@ -64,8 +64,8 @@ export default function Feed({ setShowNav }) {
             } 
             
             else {
-                // console.log(resp.status);
-                // console.log(resp);
+                console.log(resp.status);
+                console.log(resp);
             }
         })
         .finally(() => {
@@ -84,40 +84,58 @@ export default function Feed({ setShowNav }) {
         }
     }
 
+    const ignoreDismiss = useRef(false);
+    
+    const onOuterPress = () => {
+        if(ignoreDismiss.current){
+            ignoreDismiss.current = false;
+            return;
+        }
+        Keyboard.dismiss();
+    }
+
+    const onInnerPress = () => {
+        ignoreDismiss.current = true;
+
+        setTimeout(() => {ignoreDismiss.current = false;},0)
+    }
+
     const renderVersion = () => {
         switch(version) {
             case "Feed":
                 return(
-                <View>
-                    <View style={styles.searchBar}>
-                        <TextInput style={[styles.search, gs.card, gs.header]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} autoCapitalize='none' />
+                <TouchableWithoutFeedback accessible={false} style={{height:"100%", flex:1}}>
+                    <View>
+                        <View style={styles.searchBar}>
+                            <TextInput style={[styles.search, gs.card, gs.header, {fontSize:hp("2%")}]} placeholder="Search..." placeholderTextColor={"#e6e1d9cc"} value={searchQuery} onChangeText={setSearchQuery} onSubmitEditing={handleSearch} autoCapitalize='none' onPressIn={onInnerPress} allowFontScaling={false} />
 
-                        <View style={styles.toggles}>
-                            <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >
-                                <Text style={gs.header} >Users</Text>
-                            </Pressable>
+                            <View style={styles.toggles}>
+                                <Pressable onPress={() => setSearchType("user")} style={[styles.toggleButton, searchType === "user" ? styles.activeToggle : gs.card]} >
+                                    <Text style={gs.header} >Users</Text>
+                                </Pressable>
 
-                            <Pressable onPress={() => setSearchType("book")} style={[styles.toggleButton, searchType === "book" ? styles.activeToggle : gs.card]}>
-                                <Text style={gs.header} >Books</Text>
-                            </Pressable>
+                                <Pressable onPress={() => setSearchType("book")} style={[styles.toggleButton, searchType === "book" ? styles.activeToggle : gs.card]}>
+                                    <Text style={gs.header} >Books</Text>
+                                </Pressable>
+                            </View>
                         </View>
-                    </View>
 
-                    <FlatList
-                            data={posts}
-                            renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
-                            keyExtractor={(item) => item.id.toString()}
-                            onEndReached={getPosts}
-                            onEndReachedThreshold={0.5}
-                            contentContainerStyle={styles.feed}
-                            style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%")}]}
-                            ListFooterComponent={loading && <Text style={[gs.text,gs.header,{textAlign:"center",fontSize:hp("2%")}]}>Loading more posts...</Text>}
-                    />
-                </View>
+                        <FlatList
+                                data={posts}
+                                renderItem={({ item }) => <Review review={item} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />}
+                                keyExtractor={(item) => item.id.toString()}
+                                onEndReached={getPosts}
+                                onEndReachedThreshold={0.5}
+                                contentContainerStyle={styles.feed}
+                                style={[gs.card,{marginHorizontal:wp("2%"),borderRadius:hp("1%"), height:hp("70%")}]}
+                                ListFooterComponent={loading && <Text style={[gs.text,gs.header,{textAlign:"center",fontSize:hp("2%")}]}>Loading more posts...</Text>}
+                        />
+                    </View>
+                </TouchableWithoutFeedback>
             );
 
             case "User":
-                return (<OtherUser user={user} />);
+                return (<OtherUser user={user} setUser={setUser} setVersion={setVersion} setISBN={setISBN} setShowNav={setShowNav} />);
 
             case "Search":
                     return (<Search type={searchType} query={searchQuery} navigation={setVersion} setUser={setUser} setISBN={setISBN} setType={setSearchType} setQuery={setSearchQuery} nav={setShowNav} setBook={setBook} />);
@@ -155,6 +173,7 @@ const styles = StyleSheet.create({
     search: {
         width: wp("60%"),
         borderRadius: hp("1%"),
+        height:hp("4%"),
     },
     toggleButton: {
         padding: wp("2%"),

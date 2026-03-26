@@ -1,14 +1,12 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {Text, View, Pressable, StyleSheet, ScrollView, Image} from "react-native";
-import { useState, useEffect } from "react";
-import gs from '../util/GlobalStyles';
-import * as Icon from "../util/Icon";
+import { useEffect, useState } from "react";
+import gs from '../../util/GlobalStyles';
+import * as Icon from "../../util/Icon";
 import { Dropdown } from 'react-native-element-dropdown';
 
-export default function BookPage({book, setBook, setPageType, setBookPageFlag, postBookPageUpdate}) {
+export default function BookPage({book,pageType, setBook, setPageType, setBookPageFlag, postBookPageUpdate, setShowNav}) {
     //const [screen, setScreen] = useState(null);
-    const [bookViewPageType, setBookViewPageType] = useState("Book");
     const [status, setStatus] = useState(book.status);
 
     const statusData = [
@@ -18,10 +16,14 @@ export default function BookPage({book, setBook, setPageType, setBookPageFlag, p
         {label:"Read", value:"read"}
     ]
 
+    useEffect(() => {
+        if(pageType === "Book") setShowNav(false);
+    },[pageType, setShowNav]);
+
     
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-            <Pressable style={styles.icon} onPress={() => {postBookPageUpdate(book, status); setPageType("Library");}} >
+        <ScrollView contentContainerStyle={styles.container} style={{height:hp("80%")}}>
+            <Pressable style={styles.icon} onPress={() => {postBookPageUpdate(book, status); setShowNav(true); setPageType("Library"); }} >
                 <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
             </Pressable>
             <View>
@@ -89,10 +91,10 @@ const styles = StyleSheet.create({
         borderRadius: hp("2%"),
     },
     container: {
-        maxHeight:hp('83%'),
-        //justifyContent: "flex-start",
+        flexDirection:"column",
+        gap:hp("1%"),
         padding:wp("2%"),
-        gap:hp("2%"),
+        // height:hp("80%"),
     },
     content: {
         flexGrow: 1,
@@ -118,5 +120,6 @@ const styles = StyleSheet.create({
     apply:{
         padding:wp("2%"),
         borderRadius:hp("1%"),
+        flexWrap:"wrap",
     },
 });
