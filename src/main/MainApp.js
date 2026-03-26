@@ -24,7 +24,7 @@ export default function MainApp({ login }) {
                 return (<Feed setShowNav={setShowNav} />);
 
             case "Library":
-                return (<Library />);
+                return (<Library setShowNav={setShowNav} />);
             
             case "Settings":
                 return (<Settings setLoggedIn={login} />);

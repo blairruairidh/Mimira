@@ -1,11 +1,11 @@
 import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {Text, View, Pressable, StyleSheet, ScrollView, Image} from "react-native";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import gs from '../../util/GlobalStyles';
 import * as Icon from "../../util/Icon";
 import { Dropdown } from 'react-native-element-dropdown';
 
-export default function BookPage({book, setBook, setPageType, setBookPageFlag, postBookPageUpdate}) {
+export default function BookPage({book,pageType, setBook, setPageType, setBookPageFlag, postBookPageUpdate, setShowNav}) {
     //const [screen, setScreen] = useState(null);
     const [status, setStatus] = useState(book.status);
 
@@ -16,10 +16,14 @@ export default function BookPage({book, setBook, setPageType, setBookPageFlag, p
         {label:"Read", value:"read"}
     ]
 
+    useEffect(() => {
+        if(pageType === "Book") setShowNav(false);
+    },[pageType, setShowNav]);
+
     
     return (
         <ScrollView contentContainerStyle={styles.container} style={{height:hp("80%")}}>
-            <Pressable style={styles.icon} onPress={() => {postBookPageUpdate(book, status); setPageType("Library");}} >
+            <Pressable style={styles.icon} onPress={() => {postBookPageUpdate(book, status); setShowNav(true); setPageType("Library"); }} >
                 <Icon.Close width={wp("15%")} height={wp("15%")} fill={"#E6E1D9"} />
             </Pressable>
             <View>
